@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16323A">
+<title>Bol-Parho: read aloud, find the level</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+Devanagari:wght@500;700&family=Noto+Sans+Kannada:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <button id="btn-home" class="brand" aria-label="Go to start">Bol-Parho</button>
+  <span id="status" class="status" role="status" aria-live="polite"></span>
+  <button id="btn-groups" class="link">Class view</button>
+</header>
+
+<main>
+  <!-- Start -->
+  <section id="s-home" class="screen">
+    <h1>Which language today?</h1>
+    <p class="lede">Say <b>Hindi</b> or <b>Kannada</b>, or tap.</p>
+    <div class="row">
+      <button class="lang" data-lang="hi"><span class="deva">हिंदी</span><small>Hindi</small></button>
+      <button class="lang" data-lang="kn"><span class="knda">ಕನ್ನಡ</span><small>Kannada</small></button>
+    </div>
+    <button id="btn-mic-lang" class="mic" aria-label="Say a language"><span class="ring"></span>🎙</button>
+    <p class="note">Voice is used for this lesson only. Audio is not saved.</p>
+    <button id="btn-demo" class="quiet">Use typed demo (no microphone)</button>
+  </section>
+
+  <!-- Class list -->
+  <section id="s-class" class="screen" hidden>
+    <h1>Who reads next?</h1>
+    <p class="lede">Tap a child, or say <b>“start Aarav”</b>.</p>
+    <ul id="class-list" class="kids"></ul>
+    <button id="btn-mic-class" class="mic" aria-label="Say a command"><span class="ring"></span>🎙</button>
+  </section>
+
+  <!-- Assessment -->
+  <section id="s-assess" class="screen" hidden>
+    <div class="meta"><span id="a-child"></span><span id="a-level" class="chip"></span><span id="a-step"></span></div>
+    <div id="board" class="board" aria-live="polite"></div>
+    <p id="heard" class="heard"></p>
+    <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+    <div class="listen">
+      <button id="btn-listen" class="mic big" aria-label="Listening"><span class="ring"></span>🎙</button>
+    </div>
+    <form id="demo-form" class="demo" hidden>
+      <label for="demo-text">No microphone? Type what the child said</label>
+      <div class="row"><input id="demo-text" autocomplete="off"><button class="primary">Check</button></div>
+    </form>
+    <div class="row controls">
+      <button id="btn-repeat">Read again</button>
+      <button id="btn-skip">Skip item</button>
+      <button id="btn-teacher">Teacher: say a command</button>
+      <button id="btn-stop" class="quiet">Stop</button>
+    </div>
+    <div id="manual" class="row" hidden>
+      <button id="btn-mark-ok" class="primary">Mark correct</button>
+      <button id="btn-mark-no">Mark not yet</button>
+    </div>
+    <button id="btn-next" class="primary wide" hidden>Save and next</button>
+  </section>
+
+  <!-- Result -->
+  <section id="s-result" class="screen" hidden>
+    <h1 id="r-title"></h1>
+    <p id="r-level" class="level-badge"></p>
+    <p id="r-next" class="lede"></p>
+    <div id="r-missed" class="practise"></div>
+    <div class="row">
+      <button id="btn-next-child" class="primary">Next child</button>
+      <button id="btn-view-class">Class view</button>
+    </div>
+  </section>
+
+  <!-- Class groups -->
+  <section id="s-groups" class="screen" hidden>
+    <h1>Class view</h1>
+    <p id="g-count" class="lede"></p>
+    <div id="g-list"></div>
+    <div class="row">
+      <button id="btn-back-class" class="primary">Back to children</button>
+      <button id="btn-reset" class="quiet">Clear results</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="consent">
+  <h2>Before we start</h2>
+  <p>This app listens to a child reading aloud to find their reading level. Voice is processed for this lesson only and is not kept. Only first names and levels are saved.</p>
+  <p>Ask a parent or school for permission before using it with a child.</p>
+  <button id="btn-consent" class="primary wide">I understand</button>
+</dialog>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

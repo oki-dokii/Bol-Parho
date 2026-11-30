@@ -1,0 +1,14 @@
+{
+  "name": "bol-parho",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Voice-first early-grade reading assessment for teachers and children in India",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/server.js",
+    "dev": "node --watch --env-file-if-exists=.env server/server.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20.6" },
+  "dependencies": { "express": "^4.19.2" }
+}
