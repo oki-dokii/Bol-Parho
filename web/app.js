@@ -25,10 +25,32 @@ const state = { lang: "hi", demo: params.has("demo") || !speechSupported(), abor
 const load = () => { try { return JSON.parse(localStorage.getItem("bp.results") || "[]"); } catch { return []; } };
 const results = load();
 const persist = () => { try { localStorage.setItem("bp.results", JSON.stringify(results)); } catch {} };
+const loadQueue = () => { try { return JSON.parse(localStorage.getItem("bp.queue") || "[]"); } catch { return []; } };
+const saveQueue = (q) => { try { localStorage.setItem("bp.queue", JSON.stringify(q)); } catch {} };
+
+async function postResult(rec) {
+  const res = await fetch("/api/results", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rec) });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+}
+
+async function flushQueue() {
+  const q = loadQueue();
+  if (!q.length) return;
+  const remaining = [];
+  let synced = 0;
+  for (const rec of q) {
+    try { await postResult(rec); synced++; } catch { remaining.push(rec); }
+  }
+  saveQueue(remaining);
+  if (synced) toast(`Synced ${synced} offline result${synced > 1 ? "s" : ""}.`);
+}
+window.addEventListener("online", flushQueue);
+flushQueue();
 
 function show(id) { document.querySelectorAll(".screen").forEach((s) => (s.hidden = s.id !== id)); window.scrollTo(0, 0); }
 function toast(msg, ms = 3500) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), ms); }
-const say = (t) => speak(t, "en-IN");
+const p = () => P[state.lang] ?? P.en;
+const say = (t, lang = LANGS[state.lang]?.code || "en-IN") => speak(t, lang);
 const setStatus = (t) => ($("status").textContent = t);
 const micOn = (el, on) => el.classList.toggle("on", on);
 
@@ -55,7 +77,7 @@ async function oneCommand(btn, lang, children) {
   return parseCommand(r.text, children);
 }
 $("btn-mic-lang").onclick = async () => {
-  await say(P.en.pickLang);
+  await say(P.en.pickLang, "en-IN");
   const c = await oneCommand($("btn-mic-lang"), "hi-IN", CHILDREN);
   c?.type === "lang" ? pickLang(c.lang) : toast("Say Hindi or Kannada, or tap a language.");
 };
@@ -121,7 +143,7 @@ const manualResult = (passed, text) => ({ words: text.split(/\s+/).map((w) => ({
 async function runItem(level, text, idx) {
   renderBoard(level, text); $("feedback").textContent = ""; $("btn-next").hidden = true;
   $("a-step").textContent = `Item ${idx + 1} of 3`;
-  const prompt = { letter: P.en.readLetter, word: P.en.readWord, paragraph: P.en.readParagraph, story: P.en.readStory }[level];
+  const prompt = { letter: p().readLetter, word: p().readWord, paragraph: p().readParagraph, story: p().readStory }[level];
   await say(prompt);
   let best = null, attempts = 0, noisy = 0, quiet = 0, loud = 0;
   while (!state.abort) {
@@ -138,23 +160,23 @@ async function runItem(level, text, idx) {
     const heardText = (a.text || "").trim();
     if (a.reason === "silence" || !heardText) {
       if (++quiet >= 3) { const m = await manualFallback(); return manualResult(m.passed ?? false, text); }
-      const msg = a.volume != null && a.volume < 0.02 && ++loud >= 1 ? P.en.louder : P.en.silence;
+      const msg = a.volume != null && a.volume < 0.02 && ++loud >= 1 ? p().louder : p().silence;
       $("feedback").textContent = msg; await say(msg); continue;
     }
     if (a.confidence != null && a.confidence < CONFIG.minConfidence) {
       if (++noisy > CONFIG.maxNoiseRetries) { const m = await manualFallback(); return manualResult(m.passed ?? false, text); }
-      $("feedback").textContent = P.en.noisy; await say(P.en.noisy); continue;
+      $("feedback").textContent = p().noisy; await say(p().noisy); continue;
     }
     const toks = tokenize(heardText);
     if (level !== "letter" && toks.length && !toks.some((t) => SCRIPT[state.lang].test(t))) {
-      const m = P.en.wrongLang(LANGS[state.lang].name); $("feedback").textContent = m; await say(m); continue;
+      const m = p().wrongLang(LANGS[state.lang].name); $("feedback").textContent = m; await say(m); continue;
     }
     const scored = scoreItem({ target: text, heardText, lang: state.lang, level });
     attempts++; if (!best || scored.ratio >= best.ratio) best = scored;
     $("heard").innerHTML = `Heard: <b>${heardText}</b>`;
     const retry = !scored.passed && attempts < 2 && (level === "letter" || level === "word");
     paint(best, !retry);
-    const fb = scored.correct === scored.total ? P.en.great : retry ? P.en.retryWord : P.en.thanks;
+    const fb = scored.correct === scored.total ? p().great : retry ? p().retryWord : p().thanks;
     $("feedback").textContent = fb; await say(fb);
     if (retry) continue;
     return await review(best);
@@ -190,7 +212,7 @@ async function startChild(child) {
   state.abort = false; state.action = null; show("s-assess");
   $("a-child").textContent = child.name; $("a-level").textContent = "";
   $("board").className = "board"; $("board").textContent = ""; $("feedback").textContent = "";
-  await say(P.en.ready(child.name));
+  await say(p().ready(child.name));
   if (!state.demo && speechSupported()) { const h = listen({ lang: "hi-IN", silenceMs: 800, noSpeechMs: 4000 }); state.cancel = h.cancel; await h.result; }
   const plan = newPlan(), missed = new Set(), t0 = Date.now();
   while (!state.abort) {
@@ -211,11 +233,15 @@ async function startChild(child) {
 function finish(child, placement, missed, durationSec) {
   const rec = { childId: child.id, childName: child.name, lang: state.lang, placement, missed, durationSec, at: new Date().toISOString() };
   const i = results.findIndex((r) => r.childId === child.id); i >= 0 ? (results[i] = rec) : results.push(rec); persist();
-  fetch("/api/results", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rec) }).catch(() => {});
+  postResult(rec).then(flushQueue).catch(() => {
+    const q = loadQueue().filter((x) => x.childId !== rec.childId);
+    q.push(rec); saveQueue(q);
+    toast("Saved offline. Will sync when online.");
+  });
   $("r-title").textContent = `${child.name} reads ${LABEL[placement].toLowerCase()}`;
   $("r-level").textContent = LABEL[placement]; $("r-next").textContent = NEXT[placement];
   $("r-missed").innerHTML = missed.slice(0, 6).map((w) => `<span class="${state.lang}">${w}</span>`).join("");
-  show("s-result"); say(`${child.name} reads ${LABEL[placement].toLowerCase()}. ${NEXT[placement]}`);
+  show("s-result"); say(p().placed(child.name, LABEL[placement]));
 }
 $("btn-next-child").onclick = nextChild;
 $("btn-view-class").onclick = showGroups;
