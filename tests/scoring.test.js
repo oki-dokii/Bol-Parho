@@ -22,6 +22,8 @@ test("wrong word keeps what was heard", () => {
 test("sibilant and vowel-length confusions are tolerated", () => {
   assert.ok(similarity("किताब", "कीताब") >= 0.8);
   assert.ok(similarity("शाला", "साला") >= 0.8);
+  assert.ok(similarity("कैसा", "केसा") >= 0.8);
+  assert.ok(similarity("ಮೇಲೆ", "ಮೆಲೆ") >= 0.8);
 });
 test("English words mixed in are ignored", () => {
   const r = hi("राम के पास एक गेंद है।", "राम के okay पास एक गेंद है");

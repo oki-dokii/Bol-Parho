@@ -1,0 +1,18 @@
+[
+  { "id": "hi_let_1", "lang": "hi", "level": "letter", "target": "क", "heard": "का", "expectedPass": true, "expectedMissed": [] },
+  { "id": "hi_let_2", "lang": "hi", "level": "letter", "target": "म", "heard": "ख", "expectedPass": false, "expectedMissed": ["म"], "trap": true },
+  { "id": "hi_wrd_1", "lang": "hi", "level": "word", "target": "घर", "heard": "घर", "expectedPass": true, "expectedMissed": [] },
+  { "id": "hi_wrd_2", "lang": "hi", "level": "word", "target": "किताब", "heard": "कीताब", "expectedPass": true, "expectedMissed": [] },
+  { "id": "hi_wrd_3", "lang": "hi", "level": "word", "target": "किताब", "heard": "कलम", "expectedPass": false, "expectedMissed": ["किताब"], "trap": true },
+  { "id": "hi_par_1", "lang": "hi", "level": "paragraph", "target": "राम के पास एक गेंद है।", "heard": "राम के पास एक गेंद है", "expectedPass": true, "expectedMissed": [] },
+  { "id": "hi_par_2", "lang": "hi", "level": "paragraph", "target": "राम के पास एक गेंद है।", "heard": "राम के एक गेंद है", "expectedPass": true, "expectedMissed": ["पास"] },
+  { "id": "hi_par_3", "lang": "hi", "level": "paragraph", "target": "मीना स्कूल जाती है।", "heard": "मीना स्कूल खाती है", "expectedPass": false, "expectedMissed": ["जाती"], "trap": true },
+  { "id": "hi_par_4", "lang": "hi", "level": "paragraph", "target": "आज बारिश हो रही है।", "heard": "आज ok बारिश हो रही है", "expectedPass": true, "expectedMissed": [] },
+  { "id": "hi_par_5", "lang": "hi", "level": "paragraph", "target": "मीना स्कूल जाती है।", "heard": "मीना मीना स्कूल जाती है", "expectedPass": true, "expectedMissed": [] },
+  { "id": "hi_sto_1", "lang": "hi", "level": "story", "target": "गोलू सुबह उठा। उसने मुँह धोया। फिर वह स्कूल गया।", "heard": "गोलू उठा उसने धोया फिर वह सकूल गया", "expectedPass": true, "expectedMissed": ["सुबह", "मुँह"] },
+  { "id": "kn_let_1", "lang": "kn", "level": "letter", "target": "ಕ", "heard": "ಕಾ", "expectedPass": true, "expectedMissed": [] },
+  { "id": "kn_wrd_1", "lang": "kn", "level": "word", "target": "ನೀರು", "heard": "ನಿರು", "expectedPass": true, "expectedMissed": [] },
+  { "id": "kn_wrd_2", "lang": "kn", "level": "word", "target": "ಹಣ್ಣು", "heard": "ಮನೆ", "expectedPass": false, "expectedMissed": ["ಹಣ್ಣು"], "trap": true },
+  { "id": "kn_par_1", "lang": "kn", "level": "paragraph", "target": "ರಾಮನ ಬಳಿ ಒಂದು ಚೆಂಡು ಇದೆ.", "heard": "ರಾಮನ ಬಳಿ ಚೆಂಡು ಇದೆ", "expectedPass": true, "expectedMissed": ["ಒಂದು"] },
+  { "id": "kn_par_2", "lang": "kn", "level": "paragraph", "target": "ಇಂದು ಮಳೆ ಬರುತ್ತಿದೆ.", "heard": "ಇಂದು ಮಲೆ ಬರುತ್ತಿದೆ", "expectedPass": true, "expectedMissed": [] }
+]
