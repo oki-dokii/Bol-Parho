@@ -69,8 +69,11 @@ test("groups", () => {
 test("teacher commands", () => {
   assert.deepEqual(parseCommand("start Aarav", CHILDREN), { type: "start", childId: "c1" });
   assert.deepEqual(parseCommand("आरव शुरू", CHILDREN), { type: "start", childId: "c1" });
+  assert.deepEqual(parseCommand("ಶುರು ಮೀನಾ", CHILDREN), { type: "start", childId: "c2" });
+  assert.deepEqual(parseCommand("start Laxmi", CHILDREN), { type: "start", childId: "c6" });
   assert.equal(parseCommand("hindi").lang, "hi");
   assert.equal(parseCommand("कन्नड़").lang, "kn");
   assert.equal(parseCommand("haan").type, "yes");
+  assert.equal(parseCommand("kaha"), null);
   assert.equal(parseCommand("next child").type, "nextChild");
 });

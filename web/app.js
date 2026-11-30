@@ -13,6 +13,13 @@ const NEXT = {
   beginner: "Next: practise letters with a helper.", letter: "Next: join letters into words.",
   word: "Next: short sentences.", paragraph: "Next: short stories.", story: "Reads stories. Next: longer stories and questions.",
 };
+const PRACTISE = {
+  beginner: "Practise tomorrow: 5-min letter sound cards (क, म, र / ಅ, ಕ, ಮ) together.",
+  letter: "Practise tomorrow: blend 2-letter words aloud from the board.",
+  word: "Practise tomorrow: read 3–4 word sentences with finger pointing.",
+  paragraph: "Practise tomorrow: read a 3-sentence story and ask 1 'who/what' question.",
+  story: "Practise tomorrow: partner reading and retell the story in their own words.",
+};
 
 const state = { lang: "hi", demo: params.has("demo") || !speechSupported(), abort: false, action: null, paused: false, cancel: null, inputResolve: null, hold: false, nextResolve: null };
 const load = () => { try { return JSON.parse(localStorage.getItem("bp.results") || "[]"); } catch { return []; } };
@@ -70,13 +77,25 @@ function renderBoard(level, text) {
 }
 function paint(scored, editable) {
   const spans = [...$("board").children];
+  const toggle = (w) => {
+    w.status = w.status === "correct" ? "missed" : "correct";
+    state.hold = true;
+    $("btn-next").hidden = false;
+    recompute(scored);
+    $("feedback").textContent = `Marked: ${scored.correct} of ${scored.total}`;
+    paint(scored, true);
+  };
   spans.forEach((s, i) => {
-    const w = scored.words[i]; s.className = "w " + (w ? (w.status === "correct" ? "correct" : "missed") + (editable ? " tap" : "") : "");
-    s.onclick = editable ? () => { w.status = w.status === "correct" ? "missed" : "correct"; state.hold = true; $("btn-next").hidden = false; recompute(scored); paint(scored, true); } : null;
+    const w = scored.words[i];
+    s.className = "w " + (w ? (w.status === "correct" ? "correct" : "missed") + (editable ? " tap" : "") : "");
+    s.tabIndex = editable && w ? 0 : -1;
+    s.setAttribute("role", editable && w ? "button" : "text");
+    s.onclick = editable && w ? () => toggle(w) : null;
+    s.onkeydown = editable && w ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(w); } } : null;
   });
 }
 function recompute(s) { s.correct = s.words.filter((w) => w.status === "correct").length; s.ratio = s.total ? s.correct / s.total : 0; s.passed = s.ratio >= CONFIG.itemPassRatio; s.overridden = true; }
-const cancelCurrent = () => { state.cancel?.(); state.inputResolve?.({ reason: "action" }); stopSpeaking(); };
+const cancelCurrent = () => { state.cancel?.(); state.inputResolve?.({ reason: "action" }); state.nextResolve?.(); stopSpeaking(); };
 const waitInput = () => new Promise((res) => (state.inputResolve = res));
 
 async function getAttempt() {
@@ -207,7 +226,8 @@ function showGroups() {
   $("g-count").textContent = `${results.length} of ${CHILDREN.length} children assessed.`;
   groups.forEach((g, i) => {
     const d = document.createElement("div"); d.className = "group";
-    d.innerHTML = `<h3>Group ${String.fromCharCode(65 + i)}: ${LABEL[g.placement]}</h3><p>${g.children.join(", ")}</p>` + (g.topMissed.length ? `<p>Practise: ${g.topMissed.join(", ")}</p>` : "");
+    const missedLine = g.topMissed.length ? `<p>Revisit words: ${g.topMissed.join(", ")}</p>` : "";
+    d.innerHTML = `<h3>Group ${String.fromCharCode(65 + i)}: ${LABEL[g.placement]}</h3><p>${g.children.join(", ")}</p><p>${PRACTISE[g.placement] || ""}</p>${missedLine}`;
     box.append(d);
   });
   if (!groups.length) box.innerHTML = "<p>No results yet. Assess a child to see groups here.</p>";
