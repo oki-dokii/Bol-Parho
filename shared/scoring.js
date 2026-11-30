@@ -73,24 +73,61 @@ function scoreLetter(target, heardTokens, lang) {
 
 // Score one attempt. Ignores Latin-script tokens when the target is not Latin (child mixing in English).
 // If the child restarts, scores the best suffix that begins at a repeat of the first word.
-export function scoreItem({ target, heardText, lang, level, threshold = CONFIG.wordMatchThreshold }) {
+//
+// `alternatives` are the recognizer's other hypotheses for the SAME audio (N-best). They are used under a
+// strict rescue-only rule (ADR-011): an alternative may accept a word the top hypothesis got wrong, and may
+// never reject a word the top hypothesis got right. A word accepted this way is tagged `via: "alt"` so the
+// teacher can see it on the board and tap it back. Rationale: when the engine itself offers the target word
+// as a hypothesis for this audio, the evidence that the child said it is stronger than one mis-decode.
+export function scoreItem({ target, heardText, lang, level, threshold = CONFIG.wordMatchThreshold, alternatives = [] }) {
   const targetWords = tokenize(target);
+  const clean = (text) => {
+    const t = tokenize(text);
+    return targetWords.every(isLatin) ? t : t.filter((x) => !isLatin(x) || level === "letter");
+  };
   let heard = tokenize(heardText);
   const targetIsLatin = targetWords.every(isLatin);
   const mixedIn = targetIsLatin ? [] : heard.filter(isLatin);
-  if (!targetIsLatin) heard = heard.filter((t) => !isLatin(t) || level === "letter");
+  heard = clean(heardText);
   const run = (h) => (level === "letter" ? scoreLetter(target, h, lang) : alignWords(targetWords, h, threshold));
-  let best = run(heard);
   const count = (w) => w.filter((x) => x.status === "correct").length;
-  for (let k = 1; k < heard.length; k++) {
-    if (level !== "letter" && similarity(heard[k], targetWords[0]) >= threshold) {
-      const alt = run(heard.slice(k));
-      if (count(alt) >= count(best)) best = alt;
+  // Best scoring of one hypothesis, allowing for a restart part-way through.
+  const scoreHypothesis = (tokens) => {
+    let out = run(tokens);
+    for (let k = 1; k < tokens.length; k++) {
+      if (level !== "letter" && similarity(tokens[k], targetWords[0]) >= threshold) {
+        const alt = run(tokens.slice(k));
+        if (count(alt) >= count(out)) out = alt;
+      }
+    }
+    return out;
+  };
+  const best = scoreHypothesis(heard);
+
+  // Rescue-only pass over the N-best alternatives.
+  let rescued = 0;
+  const usedAlternatives = [];
+  if (CONFIG.useAlternatives) {
+    for (const altText of alternatives) {
+      if (!altText || altText === heardText) continue;
+      if (!best.some((w) => w.status !== "correct")) break; // nothing left to rescue
+      const altWords = scoreHypothesis(clean(altText));
+      let usedThis = false;
+      for (let i = 0; i < best.length; i++) {
+        if (best[i].status === "correct" || altWords[i]?.status !== "correct") continue;
+        best[i] = { ...altWords[i], status: "correct", via: "alt", altText };
+        rescued++; usedThis = true;
+      }
+      if (usedThis) usedAlternatives.push(altText);
     }
   }
+
   const total = best.length, correct = count(best);
   const ratio = total ? correct / total : 0;
-  return { words: best, correct, total, ratio, passed: ratio >= CONFIG.itemPassRatio, mixedIn, heardText };
+  return {
+    words: best, correct, total, ratio, passed: ratio >= CONFIG.itemPassRatio,
+    mixedIn, heardText, rescued, usedAlternatives,
+  };
 }
 
 // A level is decided as soon as 2 items passed or 2 failed (out of 3).

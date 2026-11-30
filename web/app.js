@@ -2,7 +2,7 @@ import { LANGS, CONTENT, CONFIG, PROMPTS as P } from "/shared/content.js";
 import { scoreItem, levelOutcome, newPlan, nextStep, buildGroups, tokenize } from "/shared/scoring.js";
 import { parseCommand } from "/shared/commands.js";
 import { CHILDREN } from "/shared/children.js";
-import { listen, speak, stopSpeaking, startLevelMeter, speechSupported } from "./speech.js";
+import { listen, speak, stopSpeaking, startLevelMeter, speechSupported, hasVoiceFor } from "./speech.js";
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -49,8 +49,17 @@ flushQueue();
 
 function show(id) { document.querySelectorAll(".screen").forEach((s) => (s.hidden = s.id !== id)); window.scrollTo(0, 0); }
 function toast(msg, ms = 3500) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), ms); }
+// Screen text is always in the chosen language. Speech falls back to English only when the device has no
+// Hindi/Kannada voice installed, because an English voice reading Devanagari aloud is worse than English words.
 const p = () => P[state.lang] ?? P.en;
+const spokenPack = () => (hasVoiceFor(LANGS[state.lang]?.code) ? P[state.lang] ?? P.en : P.en);
 const say = (t, lang = LANGS[state.lang]?.code || "en-IN") => speak(t, lang);
+function sayPrompt(key, ...args) {
+  const pack = spokenPack();
+  const v = pack[key] ?? P.en[key];
+  const text = typeof v === "function" ? v(...args) : v;
+  return speak(text, pack === P.en ? "en-IN" : LANGS[state.lang].code);
+}
 const setStatus = (t) => ($("status").textContent = t);
 const micOn = (el, on) => el.classList.toggle("on", on);
 
@@ -66,7 +75,9 @@ function renderClass() {
 }
 async function pickLang(l) {
   state.lang = l; setStatus(`${LANGS[l].name}${state.demo ? " (typed demo)" : ""}`);
-  renderClass(); show("s-class"); await say(`${LANGS[l].name} it is. Who reads next?`);
+  renderClass(); show("s-class");
+  if (!hasVoiceFor(LANGS[l].code)) toast(`This phone has no ${LANGS[l].name} voice, so prompts are spoken in English. Reading text stays in ${LANGS[l].name}.`, 5000);
+  await say(`${LANGS[l].name} it is. Who reads next?`, "en-IN");
 }
 async function oneCommand(btn, lang, children) {
   micOn(btn, true);
@@ -109,7 +120,10 @@ function paint(scored, editable) {
   };
   spans.forEach((s, i) => {
     const w = scored.words[i];
-    s.className = "w " + (w ? (w.status === "correct" ? "correct" : "missed") + (editable ? " tap" : "") : "");
+    const base = w ? (w.status === "correct" ? (w.via === "alt" ? "correct via-alt" : "correct") : "missed") : "";
+    s.className = "w " + base + (w && editable ? " tap" : "");
+    if (w?.via === "alt") s.title = "Accepted from the recognizer's second guess. Tap if the child did not read it.";
+    else s.removeAttribute("title");
     s.tabIndex = editable && w ? 0 : -1;
     s.setAttribute("role", editable && w ? "button" : "text");
     s.onclick = editable && w ? () => toggle(w) : null;
@@ -128,23 +142,41 @@ async function getAttempt() {
   }
   micOn($("btn-listen"), true);
   const meter = params.has("meter") ? await startLevelMeter() : { stop: () => null };
-  const h = listen({ lang: LANGS[state.lang].code, silenceMs: CONFIG.silenceMs, noSpeechMs: CONFIG.noSpeechMs, maxMs: CONFIG.maxListenMs, onInterim: (t) => ($("heard").textContent = "Hearing: " + t) });
+  const h = listen({ lang: LANGS[state.lang].code, silenceMs: CONFIG.silenceMs, noSpeechMs: CONFIG.noSpeechMs, maxMs: CONFIG.maxListenMs, maxAlternatives: CONFIG.maxAlternatives, onInterim: (t) => ($("heard").textContent = "Hearing: " + t) });
   state.cancel = h.cancel;
   const r = await h.result; micOn($("btn-listen"), false);
   return { ...r, volume: meter.stop() };
+}
+// Heard text comes from speech or typed input, so build it with textContent, never innerHTML.
+function showHeard(heardText, scored) {
+  const el = $("heard"); el.textContent = "";
+  const lead = document.createElement("span"); lead.textContent = "Heard: ";
+  const said = document.createElement("b"); said.textContent = heardText;
+  el.append(lead, said);
+  if (scored?.rescued) {
+    const note = document.createElement("span");
+    note.className = "alt-note";
+    note.textContent = ` — ${scored.rescued} word${scored.rescued > 1 ? "s" : ""} accepted from the second guess (dotted). Tap to undo.`;
+    el.append(note);
+  }
 }
 async function manualFallback() {
   $("manual").hidden = false; toast("Teacher: please mark this one.");
   const r = await waitInput(); $("manual").hidden = true; return r;
 }
 const skipped = () => ({ words: [], total: 0, correct: 0, ratio: 0, passed: false, skipped: true });
-const manualResult = (passed, text) => ({ words: text.split(/\s+/).map((w) => ({ target: w, heard: "", status: passed ? "correct" : "missed" })), total: 1, correct: passed ? 1 : 0, ratio: passed ? 1 : 0, passed, manual: true });
+// A teacher marking "not yet" tells us the item was not read, not which words were missed. Only single-word
+// items (letter, word) name a word we can honestly add to the practise list; sentences and stories add none.
+const manualResult = (passed, text, level) => ({
+  words: !passed && (level === "letter" || level === "word") ? [{ target: text, heard: "", status: "missed" }] : [],
+  total: 1, correct: passed ? 1 : 0, ratio: passed ? 1 : 0, passed, manual: true,
+});
 
 async function runItem(level, text, idx) {
   renderBoard(level, text); $("feedback").textContent = ""; $("btn-next").hidden = true;
   $("a-step").textContent = `Item ${idx + 1} of 3`;
-  const prompt = { letter: p().readLetter, word: p().readWord, paragraph: p().readParagraph, story: p().readStory }[level];
-  await say(prompt);
+  const promptKey = { letter: "readLetter", word: "readWord", paragraph: "readParagraph", story: "readStory" }[level];
+  await sayPrompt(promptKey);
   let best = null, attempts = 0, noisy = 0, quiet = 0, loud = 0;
   while (!state.abort) {
     const a = await getAttempt();
@@ -152,32 +184,35 @@ async function runItem(level, text, idx) {
     if (a.reason === "action") {
       while (state.paused) await sleep(100);
       if (state.action === "skip") return skipped();
-      if (state.action === "repeat") { state.action = null; await say(prompt); }
+      if (state.action === "repeat") { state.action = null; await sayPrompt(promptKey); }
       continue;
     }
-    if (a.reason === "manual") return manualResult(a.passed, text);
+    if (a.reason === "manual") return manualResult(a.passed, text, level);
     if (["denied", "error", "unsupported"].includes(a.reason)) { state.demo = true; toast("Microphone not available. Using typed demo."); continue; }
     const heardText = (a.text || "").trim();
     if (a.reason === "silence" || !heardText) {
-      if (++quiet >= 3) { const m = await manualFallback(); return manualResult(m.passed ?? false, text); }
-      const msg = a.volume != null && a.volume < 0.02 && ++loud >= 1 ? p().louder : p().silence;
-      $("feedback").textContent = msg; await say(msg); continue;
+      if (++quiet >= 3) { const m = await manualFallback(); return manualResult(m.passed ?? false, text, level); }
+      const tooQuiet = a.volume != null && a.volume < 0.02 && ++loud >= 1;
+      $("feedback").textContent = tooQuiet ? p().louder : p().silence;
+      await sayPrompt(tooQuiet ? "louder" : "silence"); continue;
     }
     if (a.confidence != null && a.confidence < CONFIG.minConfidence) {
-      if (++noisy > CONFIG.maxNoiseRetries) { const m = await manualFallback(); return manualResult(m.passed ?? false, text); }
-      $("feedback").textContent = p().noisy; await say(p().noisy); continue;
+      if (++noisy > CONFIG.maxNoiseRetries) { const m = await manualFallback(); return manualResult(m.passed ?? false, text, level); }
+      $("feedback").textContent = p().noisy; await sayPrompt("noisy"); continue;
     }
     const toks = tokenize(heardText);
     if (level !== "letter" && toks.length && !toks.some((t) => SCRIPT[state.lang].test(t))) {
-      const m = p().wrongLang(LANGS[state.lang].name); $("feedback").textContent = m; await say(m); continue;
+      $("feedback").textContent = p().wrongLang(LANGS[state.lang].name);
+      await sayPrompt("wrongLang", LANGS[state.lang].name); continue;
     }
-    const scored = scoreItem({ target: text, heardText, lang: state.lang, level });
+    const scored = scoreItem({ target: text, heardText, lang: state.lang, level, alternatives: a.alternatives ?? [] });
     attempts++; if (!best || scored.ratio >= best.ratio) best = scored;
-    $("heard").innerHTML = `Heard: <b>${heardText}</b>`;
+    showHeard(heardText, scored);
     const retry = !scored.passed && attempts < 2 && (level === "letter" || level === "word");
     paint(best, !retry);
-    const fb = scored.correct === scored.total ? p().great : retry ? p().retryWord : p().thanks;
-    $("feedback").textContent = fb; await say(fb);
+    const fbKey = scored.correct === scored.total ? "great" : retry ? "retryWord" : "thanks";
+    $("feedback").textContent = p()[fbKey] ?? P.en[fbKey];
+    await sayPrompt(fbKey);
     if (retry) continue;
     return await review(best);
   }
@@ -212,7 +247,7 @@ async function startChild(child) {
   state.abort = false; state.action = null; show("s-assess");
   $("a-child").textContent = child.name; $("a-level").textContent = "";
   $("board").className = "board"; $("board").textContent = ""; $("feedback").textContent = "";
-  await say(p().ready(child.name));
+  await sayPrompt("ready", child.name);
   if (!state.demo && speechSupported()) { const h = listen({ lang: "hi-IN", silenceMs: 800, noSpeechMs: 4000 }); state.cancel = h.cancel; await h.result; }
   const plan = newPlan(), missed = new Set(), t0 = Date.now();
   while (!state.abort) {
@@ -241,7 +276,7 @@ function finish(child, placement, missed, durationSec) {
   $("r-title").textContent = `${child.name} reads ${LABEL[placement].toLowerCase()}`;
   $("r-level").textContent = LABEL[placement]; $("r-next").textContent = NEXT[placement];
   $("r-missed").innerHTML = missed.slice(0, 6).map((w) => `<span class="${state.lang}">${w}</span>`).join("");
-  show("s-result"); say(p().placed(child.name, LABEL[placement]));
+  show("s-result"); sayPrompt("placed", child.name, LABEL[placement]);
 }
 $("btn-next-child").onclick = nextChild;
 $("btn-view-class").onclick = showGroups;

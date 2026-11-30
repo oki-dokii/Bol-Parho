@@ -46,6 +46,9 @@ h1{font-size:28px;line-height:1.2;margin:8px 0}
 .board .w.correct{border-color:var(--good);background:rgba(47,158,107,.25)}
 .board .w.missed,.board .w.wrong{border-color:var(--marigold);background:rgba(244,182,59,.28)}
 .board .w.tap{cursor:pointer}
+/* Accepted from the recognizer's N-best list, not its top guess: correct, but shown as provisional. */
+.board .w.via-alt{border-style:dotted;border-color:var(--chalk);background:rgba(47,158,107,.14)}
+.alt-note{opacity:.8}
 .heard{min-height:1.5em;margin:4px 0;font-size:16px;opacity:.85}
 .heard b{font-weight:700}
 .feedback{font-size:22px;font-weight:700;min-height:1.5em;margin:4px 0}

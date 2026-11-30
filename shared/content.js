@@ -45,6 +45,8 @@ export const CONFIG = {
   maxListenMs: 20000,
   maxNoiseRetries: 2,
   startLevel: "word",
+  maxAlternatives: 5, // N-best hypotheses requested from the recognizer
+  useAlternatives: true, // rescue-only: an alternative may accept a word, never reject one (see ADR-011)
 };
 
 // Spoken prompts. Warm tone: never say wrong, fail or bad.

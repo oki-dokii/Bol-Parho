@@ -40,6 +40,35 @@ test("letter accepts letter name or sound", () => {
 test("kannada word match", () => {
   assert.ok(scoreItem({ target: "ಮನೆ", heardText: "ಮನೆ", lang: "kn", level: "word" }).passed);
 });
+test("N-best rescue: an alternative can accept a word the top guess got wrong", () => {
+  // Child read घर correctly; the engine's top guess was खड़ (observed in clip 03) and rank 2 was right.
+  const bare = scoreItem({ target: "घर", heardText: "खड़", lang: "hi", level: "word" });
+  assert.ok(!bare.passed, "top-1 alone should not pass");
+  const rescued = scoreItem({ target: "घर", heardText: "खड़", lang: "hi", level: "word", alternatives: ["खड़", "घर"] });
+  assert.ok(rescued.passed);
+  assert.equal(rescued.rescued, 1);
+  assert.equal(rescued.words[0].via, "alt", "a rescued word is tagged so the teacher can see and undo it");
+});
+test("N-best rescue is accept-only: it never hides a genuine error (ADR-011)", () => {
+  // The child genuinely skipped पास. No alternative, however helpful-looking, may clear it.
+  const r = scoreItem({
+    target: "राम के पास एक गेंद है।", heardText: "राम के एक गेंद है", lang: "hi", level: "paragraph",
+    alternatives: ["राम के एक गेंद है"],
+  });
+  assert.equal(r.words.find((w) => w.target === "पास").status, "missed");
+  assert.equal(r.rescued, 0);
+});
+test("N-best rescue never downgrades a word the top guess got right", () => {
+  const target = "मीना स्कूल जाती है।";
+  const r = scoreItem({ target, heardText: "मीना स्कूल जाती है", lang: "hi", level: "paragraph",
+    alternatives: ["कुछ भी नहीं", ""] });
+  assert.equal(r.correct, 4);
+  assert.equal(r.rescued, 0);
+});
+test("N-best rescue works for letters too", () => {
+  const r = scoreItem({ target: "म", heardText: "न", lang: "hi", level: "letter", alternatives: ["न", "म"] });
+  assert.ok(r.passed); assert.equal(r.rescued, 1);
+});
 test("level decided at 2 of 3", () => {
   assert.deepEqual(levelOutcome([{ passed: true }, { passed: true }]), { decided: true, passed: true });
   assert.deepEqual(levelOutcome([{ passed: false }, { passed: false }]), { decided: true, passed: false });

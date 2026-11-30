@@ -1,18 +1,907 @@
 [
-  { "id": "hi_let_1", "lang": "hi", "level": "letter", "target": "क", "heard": "का", "expectedPass": true, "expectedMissed": [] },
-  { "id": "hi_let_2", "lang": "hi", "level": "letter", "target": "म", "heard": "ख", "expectedPass": false, "expectedMissed": ["म"], "trap": true },
-  { "id": "hi_wrd_1", "lang": "hi", "level": "word", "target": "घर", "heard": "घर", "expectedPass": true, "expectedMissed": [] },
-  { "id": "hi_wrd_2", "lang": "hi", "level": "word", "target": "किताब", "heard": "कीताब", "expectedPass": true, "expectedMissed": [] },
-  { "id": "hi_wrd_3", "lang": "hi", "level": "word", "target": "किताब", "heard": "कलम", "expectedPass": false, "expectedMissed": ["किताब"], "trap": true },
-  { "id": "hi_par_1", "lang": "hi", "level": "paragraph", "target": "राम के पास एक गेंद है।", "heard": "राम के पास एक गेंद है", "expectedPass": true, "expectedMissed": [] },
-  { "id": "hi_par_2", "lang": "hi", "level": "paragraph", "target": "राम के पास एक गेंद है।", "heard": "राम के एक गेंद है", "expectedPass": true, "expectedMissed": ["पास"] },
-  { "id": "hi_par_3", "lang": "hi", "level": "paragraph", "target": "मीना स्कूल जाती है।", "heard": "मीना स्कूल खाती है", "expectedPass": false, "expectedMissed": ["जाती"], "trap": true },
-  { "id": "hi_par_4", "lang": "hi", "level": "paragraph", "target": "आज बारिश हो रही है।", "heard": "आज ok बारिश हो रही है", "expectedPass": true, "expectedMissed": [] },
-  { "id": "hi_par_5", "lang": "hi", "level": "paragraph", "target": "मीना स्कूल जाती है।", "heard": "मीना मीना स्कूल जाती है", "expectedPass": true, "expectedMissed": [] },
-  { "id": "hi_sto_1", "lang": "hi", "level": "story", "target": "गोलू सुबह उठा। उसने मुँह धोया। फिर वह स्कूल गया।", "heard": "गोलू उठा उसने धोया फिर वह सकूल गया", "expectedPass": true, "expectedMissed": ["सुबह", "मुँह"] },
-  { "id": "kn_let_1", "lang": "kn", "level": "letter", "target": "ಕ", "heard": "ಕಾ", "expectedPass": true, "expectedMissed": [] },
-  { "id": "kn_wrd_1", "lang": "kn", "level": "word", "target": "ನೀರು", "heard": "ನಿರು", "expectedPass": true, "expectedMissed": [] },
-  { "id": "kn_wrd_2", "lang": "kn", "level": "word", "target": "ಹಣ್ಣು", "heard": "ಮನೆ", "expectedPass": false, "expectedMissed": ["ಹಣ್ಣು"], "trap": true },
-  { "id": "kn_par_1", "lang": "kn", "level": "paragraph", "target": "ರಾಮನ ಬಳಿ ಒಂದು ಚೆಂಡು ಇದೆ.", "heard": "ರಾಮನ ಬಳಿ ಚೆಂಡು ಇದೆ", "expectedPass": true, "expectedMissed": ["ಒಂದು"] },
-  { "id": "kn_par_2", "lang": "kn", "level": "paragraph", "target": "ಇಂದು ಮಳೆ ಬರುತ್ತಿದೆ.", "heard": "ಇಂದು ಮಲೆ ಬರುತ್ತಿದೆ", "expectedPass": true, "expectedMissed": [] }
+ {
+  "id": "hi_let_01",
+  "lang": "hi",
+  "level": "letter",
+  "condition": "perfect",
+  "target": "क",
+  "heard": "क",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "hi_let_02",
+  "lang": "hi",
+  "level": "letter",
+  "condition": "letter_alias",
+  "target": "म",
+  "heard": "मा",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "hi_let_03",
+  "lang": "hi",
+  "level": "letter",
+  "condition": "letter_alias_latin",
+  "target": "र",
+  "heard": "ra",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "hi_let_04",
+  "lang": "hi",
+  "level": "letter",
+  "condition": "wrong_letter",
+  "target": "म",
+  "heard": "ख",
+  "expectedPass": false,
+  "expectedMissed": [
+   "म"
+  ],
+  "trap": true
+ },
+ {
+  "id": "hi_let_05",
+  "lang": "hi",
+  "level": "letter",
+  "condition": "wrong_letter",
+  "target": "र",
+  "heard": "ल",
+  "expectedPass": false,
+  "expectedMissed": [
+   "र"
+  ],
+  "trap": true
+ },
+ {
+  "id": "hi_let_06",
+  "lang": "hi",
+  "level": "letter",
+  "condition": "asr_dropout",
+  "target": "क",
+  "heard": "",
+  "expectedPass": true,
+  "expectedMissed": [],
+  "note": "Observed in clip 01: a <0.5s isolated letter returned an empty transcript. Child read correctly; the engine heard nothing."
+ },
+ {
+  "id": "hi_let_07",
+  "lang": "hi",
+  "level": "letter",
+  "condition": "asr_dropout",
+  "target": "म",
+  "heard": "",
+  "expectedPass": true,
+  "expectedMissed": [],
+  "note": "Observed in clip 02."
+ },
+ {
+  "id": "hi_let_08",
+  "lang": "hi",
+  "level": "letter",
+  "condition": "asr_substitution",
+  "target": "म",
+  "heard": "न",
+  "expectedPass": true,
+  "expectedMissed": [],
+  "alternatives": [
+   "म",
+   "न"
+  ],
+  "note": "Child read correctly; top guess wrong, N-best rank 2 correct."
+ },
+ {
+  "id": "hi_wrd_01",
+  "lang": "hi",
+  "level": "word",
+  "condition": "perfect",
+  "target": "घर",
+  "heard": "घर",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "hi_wrd_02",
+  "lang": "hi",
+  "level": "word",
+  "condition": "perfect",
+  "target": "पानी",
+  "heard": "पानी",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "hi_wrd_03",
+  "lang": "hi",
+  "level": "word",
+  "condition": "accent_vowel_length",
+  "target": "किताब",
+  "heard": "कीताब",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "hi_wrd_04",
+  "lang": "hi",
+  "level": "word",
+  "condition": "accent_vowel_length",
+  "target": "पानी",
+  "heard": "पानि",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "hi_wrd_05",
+  "lang": "hi",
+  "level": "word",
+  "condition": "asr_substitution",
+  "target": "घर",
+  "heard": "खड़",
+  "expectedPass": true,
+  "expectedMissed": [],
+  "alternatives": [
+   "खड़",
+   "घर"
+  ],
+  "note": "Observed in clip 03: correct read, faster-whisper returned खड़."
+ },
+ {
+  "id": "hi_wrd_06",
+  "lang": "hi",
+  "level": "word",
+  "condition": "asr_substitution",
+  "target": "पानी",
+  "heard": "बानी",
+  "expectedPass": true,
+  "expectedMissed": [],
+  "alternatives": [
+   "बानी",
+   "पानी"
+  ],
+  "note": "Observed in clip 04: correct slow read, engine returned बानी."
+ },
+ {
+  "id": "hi_wrd_07",
+  "lang": "hi",
+  "level": "word",
+  "condition": "wrong_word",
+  "target": "किताब",
+  "heard": "कलम",
+  "expectedPass": false,
+  "expectedMissed": [
+   "किताब"
+  ],
+  "trap": true
+ },
+ {
+  "id": "hi_wrd_08",
+  "lang": "hi",
+  "level": "word",
+  "condition": "wrong_word",
+  "target": "घर",
+  "heard": "मकान",
+  "expectedPass": false,
+  "expectedMissed": [
+   "घर"
+  ],
+  "trap": true,
+  "note": "A synonym, not the printed word: must still be flagged."
+ },
+ {
+  "id": "hi_wrd_09",
+  "lang": "hi",
+  "level": "word",
+  "condition": "codemix",
+  "target": "किताब",
+  "heard": "किताब ok",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "hi_wrd_10",
+  "lang": "hi",
+  "level": "word",
+  "condition": "slow_stumble",
+  "target": "पानी",
+  "heard": "पा पा पानी",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "hi_wrd_11",
+  "lang": "hi",
+  "level": "word",
+  "condition": "repeat",
+  "target": "किताब",
+  "heard": "किताब किताब",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "hi_wrd_12",
+  "lang": "hi",
+  "level": "word",
+  "condition": "asr_dropout",
+  "target": "घर",
+  "heard": "",
+  "expectedPass": true,
+  "expectedMissed": [],
+  "note": "A whisper-quiet read returned nothing."
+ },
+ {
+  "id": "hi_par_01",
+  "lang": "hi",
+  "level": "paragraph",
+  "condition": "perfect",
+  "target": "राम के पास एक गेंद है।",
+  "heard": "राम के पास एक गेंद है",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "hi_par_02",
+  "lang": "hi",
+  "level": "paragraph",
+  "condition": "perfect",
+  "target": "राम के पास एक गेंद है।",
+  "heard": "राम के पास एक गेंद है।",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "hi_par_03",
+  "lang": "hi",
+  "level": "paragraph",
+  "condition": "skipped_1",
+  "target": "राम के पास एक गेंद है।",
+  "heard": "राम के एक गेंद है",
+  "expectedPass": true,
+  "expectedMissed": [
+   "पास"
+  ]
+ },
+ {
+  "id": "hi_par_04",
+  "lang": "hi",
+  "level": "paragraph",
+  "condition": "skipped_2",
+  "target": "राम के पास एक गेंद है।",
+  "heard": "राम के गेंद है",
+  "expectedPass": false,
+  "expectedMissed": [
+   "पास",
+   "एक"
+  ]
+ },
+ {
+  "id": "hi_par_05",
+  "lang": "hi",
+  "level": "paragraph",
+  "condition": "skipped_many",
+  "target": "राम के पास एक गेंद है।",
+  "heard": "राम गेंद",
+  "expectedPass": false,
+  "expectedMissed": [
+   "के",
+   "पास",
+   "एक",
+   "है"
+  ]
+ },
+ {
+  "id": "hi_par_06",
+  "lang": "hi",
+  "level": "paragraph",
+  "condition": "wrong_word",
+  "target": "मीना स्कूल जाती है।",
+  "heard": "मीना स्कूल खाती है",
+  "expectedPass": false,
+  "expectedMissed": [
+   "जाती"
+  ],
+  "trap": true
+ },
+ {
+  "id": "hi_par_07",
+  "lang": "hi",
+  "level": "paragraph",
+  "condition": "asr_substitution",
+  "target": "मीना स्कूल जाती है।",
+  "heard": "मीना शकूल जाती है",
+  "expectedPass": true,
+  "expectedMissed": [],
+  "note": "Observed pattern: स्कूल -> शकूल. The child read correctly."
+ },
+ {
+  "id": "hi_par_08",
+  "lang": "hi",
+  "level": "paragraph",
+  "condition": "skipped_1",
+  "target": "मीना स्कूल जाती है।",
+  "heard": "मीना जाती है",
+  "expectedPass": false,
+  "expectedMissed": [
+   "स्कूल"
+  ],
+  "note": "Observed in clip 07: a deliberate 1-word skip on a 4-word sentence."
+ },
+ {
+  "id": "hi_par_09",
+  "lang": "hi",
+  "level": "paragraph",
+  "condition": "codemix",
+  "target": "आज बारिश हो रही है।",
+  "heard": "आज ok बारिश हो रही है",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "hi_par_10",
+  "lang": "hi",
+  "level": "paragraph",
+  "condition": "asr_substitution",
+  "target": "आज बारिश हो रही है।",
+  "heard": "अज उख बारिश हो रही है",
+  "expectedPass": true,
+  "expectedMissed": [],
+  "alternatives": [
+   "अज उख बारिश हो रही है",
+   "आज बारिश हो रही है"
+  ],
+  "note": "Observed in clip 08: a correct code-mixed read; the engine mangled आज and the filler."
+ },
+ {
+  "id": "hi_par_11",
+  "lang": "hi",
+  "level": "paragraph",
+  "condition": "restart",
+  "target": "मीना स्कूल जाती है।",
+  "heard": "मीना मीना स्कूल जाती है",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "hi_par_12",
+  "lang": "hi",
+  "level": "paragraph",
+  "condition": "restart",
+  "target": "राम के पास एक गेंद है।",
+  "heard": "एक गेंद राम के पास एक गेंद है",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "hi_par_13",
+  "lang": "hi",
+  "level": "paragraph",
+  "condition": "trailing_noise",
+  "target": "राम के पास एक गेंद है।",
+  "heard": "राम के पास एक गेंद है बहुत अच्छा",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "hi_par_14",
+  "lang": "hi",
+  "level": "paragraph",
+  "condition": "silence",
+  "target": "मीना स्कूल जाती है।",
+  "heard": "",
+  "expectedPass": false,
+  "expectedMissed": [
+   "मीना",
+   "स्कूल",
+   "जाती",
+   "है"
+  ]
+ },
+ {
+  "id": "hi_par_15",
+  "lang": "hi",
+  "level": "paragraph",
+  "condition": "wrong_language",
+  "target": "राम के पास एक गेंद है।",
+  "heard": "ರಾಮನ ಬಳಿ ಒಂದು ಚೆಂಡು ಇದೆ",
+  "expectedPass": false,
+  "expectedMissed": [
+   "राम",
+   "के",
+   "पास",
+   "एक",
+   "गेंद",
+   "है"
+  ]
+ },
+ {
+  "id": "hi_par_16",
+  "lang": "hi",
+  "level": "paragraph",
+  "condition": "perfect",
+  "target": "आज बारिश हो रही है।",
+  "heard": "आज बारिश हो रही है",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "hi_par_17",
+  "lang": "hi",
+  "level": "paragraph",
+  "condition": "accent_vowel_length",
+  "target": "आज बारिश हो रही है।",
+  "heard": "आज बरिश हो रही है",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "hi_par_18",
+  "lang": "hi",
+  "level": "paragraph",
+  "condition": "skipped_1",
+  "target": "मीना स्कूल जाती है।",
+  "heard": "मीना स्कूल जाती",
+  "expectedPass": false,
+  "expectedMissed": [
+   "है"
+  ],
+  "note": "3 of 4 words = 75%, below the documented 80% item-pass rule, so this is a fail by design."
+ },
+ {
+  "id": "hi_sto_01",
+  "lang": "hi",
+  "level": "story",
+  "condition": "perfect",
+  "target": "गोलू सुबह उठा। उसने मुँह धोया। फिर वह स्कूल गया।",
+  "heard": "गोलू सुबह उठा उसने मुँह धोया फिर वह स्कूल गया",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "hi_sto_02",
+  "lang": "hi",
+  "level": "story",
+  "condition": "skipped_2",
+  "target": "गोलू सुबह उठा। उसने मुँह धोया। फिर वह स्कूल गया।",
+  "heard": "गोलू उठा उसने धोया फिर वह सकूल गया",
+  "expectedPass": true,
+  "expectedMissed": [
+   "सुबह",
+   "मुँह"
+  ]
+ },
+ {
+  "id": "hi_sto_03",
+  "lang": "hi",
+  "level": "story",
+  "condition": "skipped_2_asr_noise",
+  "target": "गोलू सुबह उठा। उसने मुँह धोया। फिर वह स्कूल गया।",
+  "heard": "गोलू उत्हा उसने द्होया फिर भे शकूल गया",
+  "expectedPass": true,
+  "expectedMissed": [
+   "सुबह",
+   "मुँह"
+  ],
+  "note": "Observed in clip 10: a deliberate 2-word skip, and the engine also mangled उठा, धोया, वह and स्कूल."
+ },
+ {
+  "id": "hi_sto_04",
+  "lang": "hi",
+  "level": "story",
+  "condition": "perfect",
+  "target": "सीता के पास एक छोटी बिल्ली है। वह दूध पीती है। बिल्ली सीता के साथ खेलती है।",
+  "heard": "सीता के पास एक छोटी बिल्ली है वह दूध पीती है बिल्ली सीता के साथ खेलती है",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "hi_sto_05",
+  "lang": "hi",
+  "level": "story",
+  "condition": "asr_substitution",
+  "target": "सीता के पास एक छोटी बिल्ली है। वह दूध पीती है। बिल्ली सीता के साथ खेलती है।",
+  "heard": "सीता के पास एक छोटी भिले है वग्डूद पीती है भिली सीता के साथ खेलती है",
+  "expectedPass": true,
+  "expectedMissed": [],
+  "note": "Observed in clip 09: a perfect read; the engine mangled बिल्ली, वह दूध and बिल्ली."
+ },
+ {
+  "id": "hi_sto_06",
+  "lang": "hi",
+  "level": "story",
+  "condition": "perfect",
+  "target": "नदी में एक नाव थी। नाव में दो बच्चे थे। वे गीत गा रहे थे।",
+  "heard": "नदी में एक नाव थी नाव में दो बच्चे थे वे गीत गा रहे थे",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "hi_sto_07",
+  "lang": "hi",
+  "level": "story",
+  "condition": "skipped_2",
+  "target": "नदी में एक नाव थी। नाव में दो बच्चे थे। वे गीत गा रहे थे।",
+  "heard": "नदी में नाव थी नाव में बच्चे थे वे गीत गा रहे थे",
+  "expectedPass": true,
+  "expectedMissed": [
+   "एक",
+   "दो"
+  ]
+ },
+ {
+  "id": "hi_sto_08",
+  "lang": "hi",
+  "level": "story",
+  "condition": "gave_up_midway",
+  "target": "नदी में एक नाव थी। नाव में दो बच्चे थे। वे गीत गा रहे थे।",
+  "heard": "नदी में एक नाव थी",
+  "expectedPass": false,
+  "expectedMissed": [
+   "नाव",
+   "में",
+   "दो",
+   "बच्चे",
+   "थे",
+   "वे",
+   "गीत",
+   "गा",
+   "रहे",
+   "थे"
+  ]
+ },
+ {
+  "id": "hi_sto_09",
+  "lang": "hi",
+  "level": "story",
+  "condition": "codemix",
+  "target": "गोलू सुबह उठा। उसने मुँह धोया। फिर वह स्कूल गया।",
+  "heard": "गोलू सुबह उठा उसने मुँह धोया फिर वह स्कूल गया okay done",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "kn_let_01",
+  "lang": "kn",
+  "level": "letter",
+  "condition": "letter_alias",
+  "target": "ಕ",
+  "heard": "ಕಾ",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "kn_let_02",
+  "lang": "kn",
+  "level": "letter",
+  "condition": "perfect",
+  "target": "ಅ",
+  "heard": "ಅ",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "kn_let_03",
+  "lang": "kn",
+  "level": "letter",
+  "condition": "letter_alias_latin",
+  "target": "ಮ",
+  "heard": "ma",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "kn_let_04",
+  "lang": "kn",
+  "level": "letter",
+  "condition": "wrong_letter",
+  "target": "ಮ",
+  "heard": "ಪ",
+  "expectedPass": false,
+  "expectedMissed": [
+   "ಮ"
+  ],
+  "trap": true
+ },
+ {
+  "id": "kn_let_05",
+  "lang": "kn",
+  "level": "letter",
+  "condition": "asr_dropout",
+  "target": "ಕ",
+  "heard": "",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "kn_wrd_01",
+  "lang": "kn",
+  "level": "word",
+  "condition": "perfect",
+  "target": "ಮನೆ",
+  "heard": "ಮನೆ",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "kn_wrd_02",
+  "lang": "kn",
+  "level": "word",
+  "condition": "accent_vowel_length",
+  "target": "ನೀರು",
+  "heard": "ನಿರು",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "kn_wrd_03",
+  "lang": "kn",
+  "level": "word",
+  "condition": "accent_retroflex",
+  "target": "ಹಣ್ಣು",
+  "heard": "ಹನ್ನು",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "kn_wrd_04",
+  "lang": "kn",
+  "level": "word",
+  "condition": "wrong_word",
+  "target": "ಹಣ್ಣು",
+  "heard": "ಮನೆ",
+  "expectedPass": false,
+  "expectedMissed": [
+   "ಹಣ್ಣು"
+  ],
+  "trap": true
+ },
+ {
+  "id": "kn_wrd_05",
+  "lang": "kn",
+  "level": "word",
+  "condition": "asr_substitution",
+  "target": "ನೀರು",
+  "heard": "ನೀರ",
+  "expectedPass": true,
+  "expectedMissed": [],
+  "alternatives": [
+   "ನೀರ",
+   "ನೀರು"
+  ]
+ },
+ {
+  "id": "kn_wrd_06",
+  "lang": "kn",
+  "level": "word",
+  "condition": "codemix",
+  "target": "ಮನೆ",
+  "heard": "ಮನೆ ok",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "kn_wrd_07",
+  "lang": "kn",
+  "level": "word",
+  "condition": "asr_dropout",
+  "target": "ಹಣ್ಣು",
+  "heard": "",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "kn_par_01",
+  "lang": "kn",
+  "level": "paragraph",
+  "condition": "perfect",
+  "target": "ರಾಮನ ಬಳಿ ಒಂದು ಚೆಂಡು ಇದೆ.",
+  "heard": "ರಾಮನ ಬಳಿ ಒಂದು ಚೆಂಡು ಇದೆ",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "kn_par_02",
+  "lang": "kn",
+  "level": "paragraph",
+  "condition": "skipped_1",
+  "target": "ರಾಮನ ಬಳಿ ಒಂದು ಚೆಂಡು ಇದೆ.",
+  "heard": "ರಾಮನ ಬಳಿ ಚೆಂಡು ಇದೆ",
+  "expectedPass": true,
+  "expectedMissed": [
+   "ಒಂದು"
+  ]
+ },
+ {
+  "id": "kn_par_03",
+  "lang": "kn",
+  "level": "paragraph",
+  "condition": "skipped_many",
+  "target": "ರಾಮನ ಬಳಿ ಒಂದು ಚೆಂಡು ಇದೆ.",
+  "heard": "ರಾಮನ ಚೆಂಡು",
+  "expectedPass": false,
+  "expectedMissed": [
+   "ಬಳಿ",
+   "ಒಂದು",
+   "ಇದೆ"
+  ]
+ },
+ {
+  "id": "kn_par_04",
+  "lang": "kn",
+  "level": "paragraph",
+  "condition": "accent_retroflex",
+  "target": "ಇಂದು ಮಳೆ ಬರುತ್ತಿದೆ.",
+  "heard": "ಇಂದು ಮಲೆ ಬರುತ್ತಿದೆ",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "kn_par_05",
+  "lang": "kn",
+  "level": "paragraph",
+  "condition": "perfect",
+  "target": "ಇಂದು ಮಳೆ ಬರುತ್ತಿದೆ.",
+  "heard": "ಇಂದು ಮಳೆ ಬರುತ್ತಿದೆ",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "kn_par_06",
+  "lang": "kn",
+  "level": "paragraph",
+  "condition": "perfect",
+  "target": "ಮೀನಾ ಶಾಲೆಗೆ ಹೋಗುತ್ತಾಳೆ.",
+  "heard": "ಮೀನಾ ಶಾಲೆಗೆ ಹೋಗುತ್ತಾಳೆ",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "kn_par_07",
+  "lang": "kn",
+  "level": "paragraph",
+  "condition": "accent_sibilant",
+  "target": "ಮೀನಾ ಶಾಲೆಗೆ ಹೋಗುತ್ತಾಳೆ.",
+  "heard": "ಮೀನಾ ಸಾಲೆಗೆ ಹೋಗುತ್ತಾಳೆ",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "kn_par_08",
+  "lang": "kn",
+  "level": "paragraph",
+  "condition": "skipped_1",
+  "target": "ಮೀನಾ ಶಾಲೆಗೆ ಹೋಗುತ್ತಾಳೆ.",
+  "heard": "ಮೀನಾ ಹೋಗುತ್ತಾಳೆ",
+  "expectedPass": false,
+  "expectedMissed": [
+   "ಶಾಲೆಗೆ"
+  ]
+ },
+ {
+  "id": "kn_par_09",
+  "lang": "kn",
+  "level": "paragraph",
+  "condition": "wrong_word",
+  "target": "ಮೀನಾ ಶಾಲೆಗೆ ಹೋಗುತ್ತಾಳೆ.",
+  "heard": "ಮೀನಾ ಬರುತ್ತಾಳೆ ಹೋಗುತ್ತಾಳೆ",
+  "expectedPass": false,
+  "expectedMissed": [
+   "ಶಾಲೆಗೆ"
+  ],
+  "trap": true
+ },
+ {
+  "id": "kn_par_10",
+  "lang": "kn",
+  "level": "paragraph",
+  "condition": "wrong_language",
+  "target": "ರಾಮನ ಬಳಿ ಒಂದು ಚೆಂಡು ಇದೆ.",
+  "heard": "राम के पास एक गेंद है",
+  "expectedPass": false,
+  "expectedMissed": [
+   "ರಾಮನ",
+   "ಬಳಿ",
+   "ಒಂದು",
+   "ಚೆಂಡು",
+   "ಇದೆ"
+  ]
+ },
+ {
+  "id": "kn_par_11",
+  "lang": "kn",
+  "level": "paragraph",
+  "condition": "codemix",
+  "target": "ಇಂದು ಮಳೆ ಬರುತ್ತಿದೆ.",
+  "heard": "ಇಂದು ಮಳೆ ಬರುತ್ತಿದೆ ok",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "kn_par_12",
+  "lang": "kn",
+  "level": "paragraph",
+  "condition": "restart",
+  "target": "ರಾಮನ ಬಳಿ ಒಂದು ಚೆಂಡು ಇದೆ.",
+  "heard": "ರಾಮನ ರಾಮನ ಬಳಿ ಒಂದು ಚೆಂಡು ಇದೆ",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "kn_par_13",
+  "lang": "kn",
+  "level": "paragraph",
+  "condition": "silence",
+  "target": "ಇಂದು ಮಳೆ ಬರುತ್ತಿದೆ.",
+  "heard": "",
+  "expectedPass": false,
+  "expectedMissed": [
+   "ಇಂದು",
+   "ಮಳೆ",
+   "ಬರುತ್ತಿದೆ"
+  ]
+ },
+ {
+  "id": "kn_sto_01",
+  "lang": "kn",
+  "level": "story",
+  "condition": "perfect",
+  "target": "ಸೀತಾಳ ಬಳಿ ಒಂದು ಬೆಕ್ಕು ಇದೆ. ಅದು ಹಾಲು ಕುಡಿಯುತ್ತದೆ. ಬೆಕ್ಕು ಸೀತಾಳ ಜೊತೆ ಆಡುತ್ತದೆ.",
+  "heard": "ಸೀತಾಳ ಬಳಿ ಒಂದು ಬೆಕ್ಕು ಇದೆ ಅದು ಹಾಲು ಕುಡಿಯುತ್ತದೆ ಬೆಕ್ಕು ಸೀತಾಳ ಜೊತೆ ಆಡುತ್ತದೆ",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "kn_sto_02",
+  "lang": "kn",
+  "level": "story",
+  "condition": "skipped_2",
+  "target": "ಸೀತಾಳ ಬಳಿ ಒಂದು ಬೆಕ್ಕು ಇದೆ. ಅದು ಹಾಲು ಕುಡಿಯುತ್ತದೆ. ಬೆಕ್ಕು ಸೀತಾಳ ಜೊತೆ ಆಡುತ್ತದೆ.",
+  "heard": "ಸೀತಾಳ ಬಳಿ ಬೆಕ್ಕು ಇದೆ ಅದು ಹಾಲು ಕುಡಿಯುತ್ತದೆ ಬೆಕ್ಕು ಜೊತೆ ಆಡುತ್ತದೆ",
+  "expectedPass": true,
+  "expectedMissed": [
+   "ಒಂದು",
+   "ಸೀತಾಳ"
+  ]
+ },
+ {
+  "id": "kn_sto_03",
+  "lang": "kn",
+  "level": "story",
+  "condition": "perfect",
+  "target": "ಗೋಲು ಬೆಳಿಗ್ಗೆ ಎದ್ದ. ಅವನು ಮುಖ ತೊಳೆದ. ನಂತರ ಶಾಲೆಗೆ ಹೋದ.",
+  "heard": "ಗೋಲು ಬೆಳಿಗ್ಗೆ ಎದ್ದ ಅವನು ಮುಖ ತೊಳೆದ ನಂತರ ಶಾಲೆಗೆ ಹೋದ",
+  "expectedPass": true,
+  "expectedMissed": []
+ },
+ {
+  "id": "kn_sto_04",
+  "lang": "kn",
+  "level": "story",
+  "condition": "skipped_2",
+  "target": "ಗೋಲು ಬೆಳಿಗ್ಗೆ ಎದ್ದ. ಅವನು ಮುಖ ತೊಳೆದ. ನಂತರ ಶಾಲೆಗೆ ಹೋದ.",
+  "heard": "ಗೋಲು ಎದ್ದ ಅವನು ತೊಳೆದ ನಂತರ ಸಾಲೆಗೆ ಹೋದ",
+  "expectedPass": false,
+  "expectedMissed": [
+   "ಬೆಳಿಗ್ಗೆ",
+   "ಮುಖ"
+  ],
+  "note": "7 of 9 words = 78%, just below the 80% item-pass rule."
+ },
+ {
+  "id": "kn_sto_05",
+  "lang": "kn",
+  "level": "story",
+  "condition": "gave_up_midway",
+  "target": "ಗೋಲು ಬೆಳಿಗ್ಗೆ ಎದ್ದ. ಅವನು ಮುಖ ತೊಳೆದ. ನಂತರ ಶಾಲೆಗೆ ಹೋದ.",
+  "heard": "ಗೋಲು ಬೆಳಿಗ್ಗೆ ಎದ್ದ",
+  "expectedPass": false,
+  "expectedMissed": [
+   "ಅವನು",
+   "ಮುಖ",
+   "ತೊಳೆದ",
+   "ನಂತರ",
+   "ಶಾಲೆಗೆ",
+   "ಹೋದ"
+  ]
+ }
 ]
