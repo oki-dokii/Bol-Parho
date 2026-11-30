@@ -38,8 +38,8 @@ read it correctly **removed 5 of the 16 false alarms and fixed 4 item decisions,
 
 | Language | n | Item accuracy | Precision | Recall |
 |---|---|---|---|---|
-| Hindi | 47 | 87.2% | 81.3% | 100.0% |
-| Kannada | 30 | 90.0% | 92.9% | 100.0% |
+| Hindi | 47 | 89.4% | 81.3% | 100.0% |
+| Kannada | 30 | 93.3% | 92.9% | 100.0% |
 
 Kannada scoring looks slightly better only because its cases are cleaner constructions; we have **no
 Kannada audio evidence at all** (see §2). Do not quote Kannada as a validated result.
@@ -48,13 +48,17 @@ Kannada audio evidence at all** (see §2). Do not quote Kannada as a validated r
 
 | Level | n | Item accuracy | Precision |
 |---|---|---|---|
-| Paragraph | 31 | 96.8% | 100.0% |
+| Paragraph | 31 | 100.0% | 100.0% |
 | Word | 19 | 89.5% | 60.0% |
-| Story | 14 | 78.6% | 80.6% |
+| Story | 14 | 85.7% | 80.6% |
 | Letter | 13 | 76.9% | 50.0% |
 
 A single letter gives the aligner one token and no context, so one bad decode is a 100% error on that item.
-This is why the letter and word levels get an automatic "once more" retry before any mark is shown.
+This is why the letter and word levels get an automatic "once more" retry before any mark is shown. Sentences
+are the opposite case and score 100%: six words of context absorb one bad decode, which is also why the
+placement ladder starts at Word rather than Letter.
+
+Every figure above is printed by `npm run bench`. If a number here and the tool disagree, the tool is right.
 
 ### 1.3 The 7 cases we still get wrong
 
