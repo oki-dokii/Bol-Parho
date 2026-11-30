@@ -10,6 +10,7 @@ Built for the Scaler x Wispr Flow "India Runs on Voice" hackathon. Theme: Inclus
 ```bash
 npm install
 npm test            # 14 unit tests for scoring, ladder and teacher commands
+npm run bench       # precision/recall benchmark on 16 labelled Hindi/Kannada cases
 npm start           # http://localhost:3000
 ```
 
@@ -47,6 +48,7 @@ No microphone? Add `?demo=1` to the URL (or tap "Use typed demo") and type what 
 | `docs/DECISIONS.md` | Architecture decision records |
 | `docs/IMPLEMENTATION-PLAN.md` | Day-by-day plan to the deadline |
 | `docs/TEST-PLAN.md` | How to test without visiting schools |
+| `docs/EVIDENCE-AND-PITCH.md` | Metrics table, limitations, demo shot list, 3-min pitch |
 
 ## Layout
 
