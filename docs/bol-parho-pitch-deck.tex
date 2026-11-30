@@ -1,0 +1,329 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage{fontspec}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+% Fonts (macOS system fonts for Latin, Devanagari, Kannada)
+\setsansfont{Helvetica Neue}
+\setmonofont{Menlo}
+\newfontfamily\devfont[Script=Devanagari]{Devanagari Sangam MN}
+\newfontfamily\kanfont[Script=Kannada]{Kannada Sangam MN}
+
+% Color Palette
+\definecolor{NavyDark}{HTML}{0F172A}
+\definecolor{SlateMid}{HTML}{334155}
+\definecolor{SlateLight}{HTML}{64748B}
+\definecolor{AmberAccent}{HTML}{D97706}
+\definecolor{AmberSoft}{HTML}{FEF3C7}
+\definecolor{EmeraldAccent}{HTML}{059669}
+\definecolor{EmeraldSoft}{HTML}{D1FAE5}
+\definecolor{RoseAccent}{HTML}{E11D48}
+\definecolor{RoseSoft}{HTML}{FFE4E6}
+\definecolor{BgLight}{HTML}{F8FAFC}
+
+% Beamer Theme Tweaks
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=BgLight}
+\setbeamercolor{normal text}{fg=NavyDark}
+\setbeamercolor{frametitle}{fg=NavyDark}
+\setbeamercolor{title}{fg=NavyDark}
+\setbeamercolor{subtitle}{fg=SlateMid}
+\setbeamercolor{item}{fg=AmberAccent}
+
+\setbeamertemplate{frametitle}{
+  \vspace{0.35cm}
+  \insertframetitle\par
+  \vspace{-0.15cm}
+  {\color{AmberAccent}\rule{\textwidth}{1.5pt}}
+  \vspace{0.15cm}
+}
+
+\setbeamertemplate{footline}{
+  \hbox{%
+    \begin{beamercolorbox}[wd=.75\paperwidth,ht=2.5ex,dp=1ex,leftskip=1.2em]{author in head/foot}%
+      \color{SlateLight}\scriptsize Bol-Parho \textbullet\ Wispr Flow Hackathon \textbullet\ \url{https://bol-parho.onrender.com}
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.25\paperwidth,ht=2.5ex,dp=1ex,rightskip=1.2em]{date in head/foot}%
+      \hfill\color{SlateLight}\scriptsize \insertframenumber\ / \inserttotalframenumber
+    \end{beamercolorbox}%
+  }
+}
+
+\newcommand{\hi}[1]{{\devfont #1}}
+\newcommand{\kn}[1]{{\kanfont #1}}
+\newcommand{\statbox}[3]{%
+  \begin{tikzpicture}
+    \node[draw=#1, fill=#1!10, rounded corners=6pt, inner sep=10pt, text width=0.28\textwidth, align=center] {
+      {\LARGE\bfseries\color{#1} #2}\\[4pt]
+      {\footnotesize\color{NavyDark} #3}
+    };
+  \end{tikzpicture}%
+}
+
+\title{\textbf{Bol-Parho (\hi{बोल-पढ़ो})}}
+\subtitle{Voice-First Early-Grade Reading Assessment \& Next-Day Lesson Planner}
+\author{Wispr Flow Hackathon \textbullet\ Hindi (\hi{हिंदी}) \& Kannada (\kn{ಕನ್ನಡ})}
+\date{Live: \url{https://bol-parho.onrender.com}}
+
+\begin{document}
+
+%----------------------------------------------------------------------
+% SLIDE 1: TITLE
+%----------------------------------------------------------------------
+\begin{frame}[plain]
+  \vspace{1.0cm}
+  \begin{center}
+    {\color{AmberAccent}\bfseries\small WISPR FLOW HACKATHON}\\[0.4cm]
+    {\Huge\bfseries\color{NavyDark} Bol-Parho (\hi{बोल-पढ़ो})}\\[0.35cm]
+    {\Large\color{SlateMid} Voice-First Early-Grade Reading Assessment\\\& Tomorrow's Teaching Plan}\\[0.9cm]
+    \begin{tikzpicture}
+      \node[fill=NavyDark, text=white, rounded corners=6pt, inner xsep=16pt, inner ysep=8pt] {
+        \small Live Demo: \textbf{https://bol-parho.onrender.com} \quad\textbar\quad Hindi (\hi{हिंदी}) \& Kannada (\kn{ಕನ್ನಡ})
+      };
+    \end{tikzpicture}\\[0.8cm]
+    {\small\color{SlateLight} 2 minutes per child \textbullet\ Basic Android Chrome \textbullet\ No audio stored}
+  \end{center}
+\end{frame}
+
+%----------------------------------------------------------------------
+% SLIDE 2: THE PROBLEM & WHO IT IS FOR
+%----------------------------------------------------------------------
+\begin{frame}{Problem, Solution \& Who It Is For}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+      \begin{itemize}\setlength\itemsep{6pt}\small
+        \item \textbf{Problem (ASER 2024):} Only \textbf{23.4\%} of Class 3 children in government schools can read a Class 2 text ($\sim$27\% rural; $\sim$16\% Karnataka). Assessing 40 kids 1-on-1 takes days, so it rarely happens.
+        \item \textbf{Solution:} A 2-minute, voice-first reading check in a phone browser that places each child on an ASER ladder and outputs \textbf{tomorrow's grouped lesson plan}.
+        \item \textbf{Who it is for \& scale:} Early-grade teachers (Classes 1--4) and children ages 6--9 across India's \textbf{1M+ government/low-fee schools}, serving \textbf{millions of teachers} and \textbf{100M+ primary students} (starting with Hindi \& Kannada).
+      \end{itemize}
+    \column{0.38\textwidth}
+      \vspace{0.2cm}
+      \begin{tikzpicture}
+        \node[draw=RoseAccent, fill=RoseSoft, rounded corners=8pt, inner sep=12pt, text width=0.88\linewidth, align=center] {
+          {\fontsize{30}{34}\selectfont\bfseries\color{RoseAccent} 23.4\%}\\[4pt]
+          {\footnotesize\bfseries Class 3 children in govt. schools who can read a Class 2 text}\\[4pt]
+          {\scriptsize\color{SlateMid} ASER 2024}
+        };
+      \end{tikzpicture}
+  \end{columns}
+\end{frame}
+
+%----------------------------------------------------------------------
+% SLIDE 3: WHY VOICE IS THE ONLY INPUT
+%----------------------------------------------------------------------
+\begin{frame}{Why Voice Is Not a Feature—It's the Only Input}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      \begin{block}{\color{NavyDark}\bfseries For the Child (Ages 6--9)}
+        \begin{itemize}\setlength\itemsep{6pt}
+          \item Cannot read menus or type.
+          \item Intimidated by formal tests.
+          \item Reads aloud naturally; hears warm, non-punitive prompts (never \emph{``wrong''} or \emph{``fail''}).
+        \end{itemize}
+      \end{block}
+    \column{0.48\textwidth}
+      \begin{block}{\color{NavyDark}\bfseries For the Teacher (30--50 Kids)}
+        \begin{itemize}\setlength\itemsep{6pt}
+          \item Holding a book or managing a noisy room—hands and eyes are busy.
+          \item Voice commands: \texttt{``start Aarav''}, \texttt{``repeat''}, \texttt{``skip''}, \texttt{``stop''}.
+          \item \textbf{Wispr Flow bet:} When hands are busy, voice beats a keyboard.
+        \end{itemize}
+      \end{block}
+  \end{columns}
+  \vspace{0.25cm}
+  \begin{center}
+    \fcolorbox{AmberAccent}{AmberSoft}{\parbox{0.76\textwidth}{\small\centering
+      \textbf{Honest note on Wispr Flow:} We did not integrate Wispr Flow's API; our teacher-facing docs and item wording were drafted by voice so prompts sound like natural speech.
+    }}
+  \end{center}
+\end{frame}
+
+%----------------------------------------------------------------------
+% SLIDE 4: HOW IT WORKS (THE LADDER)
+%----------------------------------------------------------------------
+\begin{frame}{How Bol-Parho Works: Adaptive 4-Step Ladder in $\sim$2 Min}
+  \begin{center}
+    \begin{tikzpicture}[
+      scale=0.68, transform shape,
+      node distance=0.45cm and 0.85cm,
+      box/.style={draw=NavyDark, fill=white, rounded corners=5pt, inner sep=6pt, font=\small\bfseries, align=center, minimum width=2.2cm},
+      place/.style={draw=EmeraldAccent, fill=EmeraldSoft, rounded corners=5pt, inner sep=5pt, font=\scriptsize\bfseries, align=center, text=NavyDark},
+      arr/.style={-{Stealth[length=2.5mm]}, thick, NavyDark}
+    ]
+      \node[box, draw=AmberAccent, fill=AmberSoft] (word) {Start: Word\\{\scriptsize 3 items}};
+      \node[box, right=1.1cm of word] (para) {Paragraph\\{\scriptsize 3 items}};
+      \node[box, right=1.1cm of para] (story) {Story\\{\scriptsize 3 items}};
+      \node[box, below=0.7cm of word] (letter) {Letter\\{\scriptsize 3 items}};
+
+      \node[place, above=0.55cm of para] (pword) {Placed: Word};
+      \node[place, above=0.55cm of story] (ppara) {Placed: Paragraph};
+      \node[place, right=0.8cm of story] (pstory) {Placed: Story};
+      \node[place, right=0.9cm of letter] (pletter) {Placed: Letter};
+      \node[place, below=0.55cm of letter] (pbeg) {Starting to\\learn letters};
+
+      \draw[arr, EmeraldAccent] (word) -- node[above, font=\scriptsize]{\color{EmeraldAccent}2/3 pass} (para);
+      \draw[arr, RoseAccent] (word) -- node[left, font=\scriptsize]{\color{RoseAccent}fail} (letter);
+      \draw[arr, EmeraldAccent] (para) -- node[above, font=\scriptsize]{\color{EmeraldAccent}2/3 pass} (story);
+      \draw[arr, RoseAccent] (para) -- node[right, font=\scriptsize]{\color{RoseAccent}fail} (pword);
+      \draw[arr, EmeraldAccent] (story) -- node[above, font=\scriptsize]{\color{EmeraldAccent}pass} (pstory);
+      \draw[arr, RoseAccent] (story) -- node[right, font=\scriptsize]{\color{RoseAccent}fail} (ppara);
+      \draw[arr, EmeraldAccent] (letter) -- node[above, font=\scriptsize]{\color{EmeraldAccent}pass} (pletter);
+      \draw[arr, RoseAccent] (letter) -- node[left, font=\scriptsize]{\color{RoseAccent}fail} (pbeg);
+    \end{tikzpicture}
+  \end{center}
+  \vspace{0.05cm}
+  \begin{itemize}\setlength\itemsep{2pt}\footnotesize
+    \item \textbf{Never makes a child fail 3 levels in a row:} Brackets up or down from Word level.
+    \item \textbf{Offline-capable UI:} Pure-JS scoring in the browser; results queue in \texttt{localStorage} and sync later.
+  \end{itemize}
+\end{frame}
+
+%----------------------------------------------------------------------
+% SLIDE 5: DEMO FLOW
+%----------------------------------------------------------------------
+\begin{frame}{Demo Walkthrough: From Voice Read to Tomorrow's Lesson}
+  \small
+  \begin{enumerate}\setlength\itemsep{4pt}
+    \item \textbf{Consent \& Language:} First-launch consent (\emph{no audio stored, first names only}) $\rightarrow$ \hi{हिंदी}.
+    \item \textbf{Hands-free start:} Teacher says \textbf{``start Aarav''} (fuzzy-matched against ASR spelling guesses).
+    \item \textbf{Clean read:} \hi{घर} $\rightarrow$ passes immediately.
+    \item \textbf{Deliberate error (key insight):} Target is \hi{गेंद}, reader says \hi{कलम} $\rightarrow$ \texttt{Heard: \hi{राम के पास एक कलम है।}} keeps the literal mistake instead of auto-correcting it.
+    \item \textbf{1-tap Teacher Override:} Teacher taps \hi{गेंद} on the board to flip it $\rightarrow$ \textbf{Save and next}.
+    \item \textbf{The Payoff (Output = Action, Not a Score):}
+      \begin{itemize}
+        \item \textbf{Message for Home:} In Hindi/Kannada with \textbf{Play aloud} (for low-literacy parents) \& \textbf{WhatsApp share}.
+        \item \textbf{Tomorrow's Teaching Plan:} \emph{``Group B \textbullet\ 10 min — Read 3--4 word sentences, finger under each word.''}
+      \end{itemize}
+  \end{enumerate}
+\end{frame}
+
+%----------------------------------------------------------------------
+% SLIDE 6: CORE TECHNICAL INSIGHT
+%----------------------------------------------------------------------
+\begin{frame}{Core Technical Insight: Opposite of Dictation}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.47\textwidth}
+      \begin{block}{\color{RoseAccent}\bfseries 1. Never Auto-Correct}
+        \begin{itemize}\setlength\itemsep{4pt}\footnotesize
+          \item Dictation apps silently fix \hi{कलम} $\rightarrow$ \hi{गेंद} using language-model priors—destroying the diagnostic signal.
+          \item Bol-Parho preserves and displays the literal \texttt{Heard:} words (\textbf{8/8 deliberate errors kept}).
+        \end{itemize}
+      \end{block}
+    \column{0.49\textwidth}
+      \begin{block}{\color{EmeraldAccent}\bfseries 2. Accept-Only N-Best Rescue (ADR-011)}
+        \begin{itemize}\setlength\itemsep{4pt}\footnotesize
+          \item Day-1 clips showed clean \hi{घर} decoded as \hi{खड़}.
+          \item Inspects up to 5 ASR hypotheses: an alternative can \textbf{clear} a word (\textbf{dotted} outline), \textbf{never flag} one.
+          \item Folds regional confusions (\kn{ಶ/ಷ}$\rightarrow$\kn{ಸ}, \kn{ಳ}$\rightarrow$\kn{ಲ} at 80\% similarity) \& ignores English code-mixing.
+        \end{itemize}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+%----------------------------------------------------------------------
+% SLIDE 7: EVIDENCE & BENCHMARKS
+%----------------------------------------------------------------------
+\begin{frame}{Evidence \& Benchmarks (\texttt{npm test \&\& npm run bench})}
+  \footnotesize
+  Scored against \textbf{what the child actually read} across \textbf{77 labelled cases} (47 Hindi, 30 Kannada, 22 conditions).
+
+  \vspace{0.15cm}
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    \textbf{Metric} & \textbf{Top-1 Only} & \textbf{With N-Best Rescue (Shipping)} \\
+    \midrule
+    Item pass/fail accuracy (77 cases) & 66/77 (85.7\%) & \textbf{70/77 (90.9\%)} \\
+    Missed-word recall & 100.0\% (fn = 0) & \textbf{100.0\% (fn = 0)} \\
+    Missed-word precision & 80.2\% (fp = 16) & \textbf{85.5\% (fp = 11)} \\
+    Deliberate errors preserved & 8 / 8 & \textbf{8 / 8} \\
+    Automated unit \& flow tests & --- & \textbf{25 / 25 passing} \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.2cm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      \fcolorbox{RoseAccent}{RoseSoft}{\parbox{0.92\linewidth}{\scriptsize
+        \textbf{The Weak Number First:} Raw Day-1 ASR on 10 Hindi TTS clips (\texttt{Lekha} + \texttt{faster-whisper small}) was \textbf{4 of 10}. That is why we built retry, N-best rescue, and 1-tap override.
+      }}
+    \column{0.48\textwidth}
+      \fcolorbox{SlateMid}{white}{\parbox{0.92\linewidth}{\scriptsize
+        \textbf{Remaining 7 Failures:} 5 \texttt{asr\_dropout} (short isolated letters/words returning empty) + 2 \texttt{asr\_substitution}/noise—all handled by 3-try fallback \& teacher override.
+      }}
+  \end{columns}
+\end{frame}
+
+%----------------------------------------------------------------------
+% SLIDE 8: DEPENDENCIES, COST & FALLBACKS
+%----------------------------------------------------------------------
+\begin{frame}{Dependencies, Cost Resilience \& Privacy}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.50\textwidth}
+      \textbf{What Bol-Parho Depends On}
+      \begin{itemize}\setlength\itemsep{5pt}\footnotesize
+        \item \textbf{Browser Web Speech API:} Free, built into Chrome on Android—zero per-minute ASR cost.
+        \item \textbf{Optional Server STT:} \texttt{POST /api/stt} stub wired for Sarvam \texttt{saaras:v3} (off by default; no keys needed to run).
+        \item \textbf{Stack:} Vanilla JS + Express + JSON store; pure-JS scoring runs locally in the browser.
+      \end{itemize}
+    \column{0.46\textwidth}
+      \textbf{If Services Get Costly or Stop Working}
+      \begin{itemize}\setlength\itemsep{5pt}\footnotesize
+        \item \textbf{ASR fails / blocked / costly:} Automatically falls back to \textbf{3-try manual teacher marking} and \textbf{typed mode}; \texttt{/api/stt} is a single swappable endpoint (Whisper, Bhashini, or on-device).
+        \item \textbf{Network drops:} Scoring works offline; results queue in \texttt{localStorage} and sync later.
+        \item \textbf{Privacy:} Zero audio stored; first names + levels only; consent dialog on launch.
+      \end{itemize}
+  \end{columns}
+\end{frame}
+
+%----------------------------------------------------------------------
+% SLIDE 9: LAUNCH PLAN & HONEST LIMITATIONS
+%----------------------------------------------------------------------
+\begin{frame}{Launch Plan \& Honest Next Steps}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.50\textwidth}
+      \textbf{Launch Plan (First Users $\rightarrow$ Growth)}
+      \begin{enumerate}\setlength\itemsep{5pt}\footnotesize
+        \item \textbf{First 10 classrooms:} Partner with local govt./low-fee schools \& NGO literacy tutors (Hindi/Kannada) via a zero-install Chrome link.
+        \item \textbf{Word-of-mouth loop:} Teachers share \textbf{Tomorrow's Teaching Plan} \& parent \textbf{WhatsApp} audio messages—driving organic adoption in teacher WhatsApp groups.
+        \item \textbf{Scale (NIPUN Bharat):} Add more Indian languages, DPDP consent, and on-device STT for zero-connectivity schools.
+      \end{enumerate}
+    \column{0.46\textwidth}
+      \textbf{Honest Limitations (What's Next)}
+      \begin{itemize}\setlength\itemsep{5pt}\footnotesize
+        \item \textbf{No real children's voices yet:} Tested on 77 labelled cases + synthesised Hindi; classroom pilot is step 1 (target: $\ge$85\% teacher agreement).
+        \item \textbf{Zero Kannada audio evidence:} 30 Kannada text cases pass, but no Kannada audio tested yet.
+        \item \textbf{Content review:} Native Class 1--4 teachers to sign off on \texttt{shared/content.js}.
+      \end{itemize}
+  \end{columns}
+\end{frame}
+
+%----------------------------------------------------------------------
+% SLIDE 10: JUDGE Q&A CHEAT SHEET
+%----------------------------------------------------------------------
+\begin{frame}{Appendix: Judge Q\&A Quick Reference}
+  \scriptsize
+  \begin{tabular}{@{}p{0.30\textwidth}p{0.66\textwidth}@{}}
+    \toprule
+    \textbf{Question} & \textbf{Honest Answer (Limitation $\rightarrow$ Mitigation $\rightarrow$ Measurement)} \\
+    \midrule
+    \textbf{Works on children's voices?} & Not tested in a classroom yet. Scored 77 cases against what was read (raw ASR 4/10), so every word is 1-tap teacher-overridable. \\
+    \addlinespace
+    \textbf{What about Kannada?} & Implemented end-to-end with 30 text cases (\kn{ಶ/ಷ}$\rightarrow$\kn{ಸ}, \kn{ಳ}$\rightarrow$\kn{ಲ} folding), but zero Kannada audio evidence yet. \\
+    \addlinespace
+    \textbf{Privacy / recording kids?} & Zero audio stored; first names + levels only; consent dialog. Browser speech goes to vendor cloud, so \texttt{/api/stt} is wired next. \\
+    \addlinespace
+    \textbf{Why will teachers use it?} & Replaces days with 2 min/child and outputs tomorrow's grouped lesson + playable WhatsApp message for parents. \\
+    \addlinespace
+    \textbf{Is N-best gaming metrics?} & Strictly accept-only (ADR-011), pinned by 4 unit tests. False alarms dropped 16 $\rightarrow$ 11 with 100\% recall preserved. \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\end{document}
