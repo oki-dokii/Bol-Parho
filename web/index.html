@@ -71,6 +71,16 @@
     <p id="r-level" class="level-badge"></p>
     <p id="r-next" class="lede"></p>
     <div id="r-missed" class="practise"></div>
+    <section class="parent">
+      <h2>Message for home</h2>
+      <p id="r-parent" class="parent-text"></p>
+      <div class="row">
+        <button id="btn-parent-play">▶ Play aloud</button>
+        <button id="btn-parent-send" class="primary">Send on WhatsApp</button>
+        <button id="btn-parent-copy" class="quiet">Copy</button>
+      </div>
+      <p class="note">Sent in the home language, so a parent who reads little can still hear what to do tonight.</p>
+    </section>
     <div class="row">
       <button id="btn-next-child" class="primary">Next child</button>
       <button id="btn-view-class">Class view</button>
@@ -79,10 +89,11 @@
 
   <!-- Class groups -->
   <section id="s-groups" class="screen" hidden>
-    <h1>Class view</h1>
+    <h1>Tomorrow&rsquo;s teaching plan</h1>
     <p id="g-count" class="lede"></p>
     <div id="g-list"></div>
     <div class="row">
+      <button id="btn-plan-share" hidden>Share plan</button>
       <button id="btn-back-class" class="primary">Back to children</button>
       <button id="btn-reset" class="quiet">Clear results</button>
     </div>

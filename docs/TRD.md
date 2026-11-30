@@ -16,7 +16,7 @@ The browser is fully functional without the server. The server stores results fo
 ## 2. Components
 | Module | Responsibility |
 |---|---|
-| `shared/content.js` | Levels, reading items (Hindi, Kannada), letter aliases, thresholds (`CONFIG`), spoken prompts |
+| `shared/content.js` | Levels, reading items (Hindi, Kannada), letter aliases, thresholds (`CONFIG`), spoken prompts, `parentMessage` for the message home |
 | `shared/scoring.js` | `fold`, `similarity`, `alignWords`, `scoreItem`, `levelOutcome`, `newPlan`/`nextStep`, `buildGroups`. Pure functions, no DOM |
 | `shared/commands.js` | `parseCommand` for teacher voice commands in Hindi, Kannada, English and Hinglish |
 | `shared/children.js` | Mock class of 8 children with spelling aliases |
@@ -32,12 +32,13 @@ The browser is fully functional without the server. The server stores results fo
 5. **Mixed language**: Latin-script tokens are dropped when the target is Devanagari or Kannada.
 6. **Restarts**: also score every suffix that begins with a repeat of the first target word and keep the best (later suffix wins ties).
 7. **Letters**: accept the letter, its name, or a Latin spelling from `LETTER_ALIASES`.
-8. **Item pass** at 80% of words; **level decided** when 2 items pass or 2 fail; **ladder** per `nextStep`.
+8. **N-best rescue** (ADR-011): the recognizer is asked for up to `CONFIG.maxAlternatives` hypotheses. Each is aligned as a whole hypothesis with the same aligner. A target word still marked wrong or missed is accepted if any hypothesis for the same audio read it correctly. Accept-only: an alternative can clear a word, never flag one. Rescued words carry `via: "alt"` and are shown dotted so the teacher can tap them back. Toggle with `CONFIG.useAlternatives`.
+9. **Item pass** at 80% of words; **level decided** when 2 items pass or 2 fail; **ladder** per `nextStep`.
 
 ## 4. Speech layer
-- Browser `SpeechRecognition` with `lang` = `hi-IN` or `kn-IN`, `continuous` and `interimResults` on.
+- Browser `SpeechRecognition` with `lang` = `hi-IN` or `kn-IN`, `continuous` and `interimResults` on, and `maxAlternatives` = `CONFIG.maxAlternatives` (5). Per-segment alternatives are recombined into whole-utterance hypotheses by rank, for the rescue rule above.
 - Attempt ends after 1.5 s of silence following speech, 6 s with no speech, or 20 s maximum. Confidence below 0.5 (when reported) counts as noise; confidence of 0 or missing is treated as unknown, because Chrome often does not report it.
-- Text-to-speech via `speechSynthesis` (`en-IN`). If no voice exists, the same text is shown on screen.
+- Text-to-speech via `speechSynthesis`. Voices are ranked by exact locale, then a known-good cloud voice (`Google`, `Microsoft`, neural), then the language family. Prompts are spoken from the localised Hindi/Kannada pack when the device has any voice for that language, and fall back to the English pack when it does not — an English voice reading Devanagari aloud is worse than English words. On-screen text stays in the chosen language either way, and the teacher is told once, by toast, when the fallback is in effect.
 - Fallback chain: Web Speech → typed demo / teacher manual marking → (planned) `POST /api/stt` with recorded audio.
 
 ## 5. Data model

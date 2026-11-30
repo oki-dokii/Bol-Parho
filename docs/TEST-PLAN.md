@@ -1,8 +1,26 @@
 # Test Plan
 
 ## 1. Automated (run now)
-`npm test` runs 14 unit tests: perfect read, skipped word, wrong word keeps the heard text, accent folding, English words ignored, restart, letters, Kannada match, level outcome, ladder cases, grouping, teacher commands.
-Add a test whenever you change `FOLD`, thresholds or the ladder.
+`npm test` runs 25 unit tests: perfect read, skipped word, wrong word keeps the heard text, accent folding,
+English words ignored, restart, letters, Kannada match, level outcome, ladder cases, grouping, teacher
+commands, and four pinning the N-best accept-only rule (rescue works, a genuine skip can never be rescued,
+a correct word is never downgraded, letters rescue too).
+`tests/flow.test.js` drives the whole assessment loop (`scoreItem` → `levelOutcome` → `nextStep` →
+`buildGroups` → `parentMessage`) in the same order as `web/app.js`, for a perfect reader, a silent child, a
+word-level reader, Kannada, and a correct reader whose every word the recognizer mis-decoded. It does not
+touch the DOM, so it is not a substitute for the phone run in `docs/DEPLOY.md`.
+
+Add a test whenever you change `FOLD`, thresholds, the ladder or the rescue rule.
+
+`npm run bench` scores 77 labelled cases in `tests/labelled_set.json` and reports item accuracy, missed-word
+precision and recall per condition, per language and per level, in both modes (top-1 only, and with the
+N-best rescue), plus every item decision still wrong by name. `npm run bench -- --csv` emits the same rows
+machine-readably.
+
+**How the labelled set is scored.** Ground truth is what the *child* read, not what the recognizer returned.
+A correct read that the engine mis-decoded is a case we are expected to pass, and flagging it counts as a
+false positive. This makes the numbers harsher than transcript accuracy, deliberately: recognition error
+hurting a correct reader is the failure that matters in a classroom.
 
 ## 2. Self-made labelled set (no school visits)
 1. For each of 4 levels and each language, record yourself reading in four ways: perfect, 2 words skipped, 2 words replaced with similar sounds, slow and stumbling. Three to five takes each gives 50 or more clips. You know the ground truth.

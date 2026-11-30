@@ -1,55 +1,69 @@
 # Implementation Plan
 
-Today is Monday 30 Nov 2026. Activity 1 was due 27 Nov; check the portal for the next activity's deadline. This plan is a template that runs six working days from the day you start. Adjust the dates.
+Last updated 30 Nov 2026.
 
 ## Status
+
 | Area | State |
 |---|---|
-| Shared logic, ladder, commands, 14 tests | Done and passing |
-| Backend API, JSON store, STT proxy stub | Done and smoke-tested |
-| Web UI, speech wrappers, assessment flow | Written and syntax-checked; needs a run on a real phone |
-| Docs | Done |
-| Real-voice accuracy, teacher review of content | Pending native-speaker & phone run |
-| Localised Hindi/Kannada prompts, offline queue, benchmark & pitch | Done |
+| Shared logic, ladder, commands, 25 tests (incl. end-to-end flow) | Done and passing |
+| N-best accept-only rescue for mis-decoded reads | Done, benchmarked, ADR-011 |
+| 77-case labelled set + per-condition benchmark | Done |
+| Localised Hindi/Kannada spoken prompts with voice fallback | Done |
+| "Tomorrow's teaching plan" class view | Done, ADR-012 |
+| Message for home (home language, playable, shareable) | Done, ADR-012 |
+| Backend API, JSON store, offline queue, STT proxy stub | Done and smoke-tested |
+| Deploy config (Render blueprint, Dockerfile, fly.toml) | Done — **not yet deployed** |
+| Docs: PRD, TRD, UX, flows, API, 12 ADRs, evidence, judge Q&A, demo script | Done |
+| **End-to-end run on a real phone** | **Not done — this is the blocker** |
+| Native-speaker review of the reading items | Not done |
+| Real-voice accuracy with children | Not done, and out of reach before the deadline |
 
-## Day 0: first run (1 to 2 hours)
-- [x] `npm install && npm test && npm start`
-- [ ] Open `?demo=1` on a laptop and complete one child end to end by typing
-- [ ] Open on Chrome for Android over an HTTPS tunnel; try the microphone for Hindi
-- [x] Fix whatever breaks first (expect: autoplay of speech, microphone permission, voice list)
+## What is left, in priority order
 
-## Day 1: make the mic loop reliable
-- [x] Record 10 clips reading each Hindi level; check the transcript vs. what was said (keep a sheet) *(10 `Lekha` TTS clips + `tests/clips/day1/sheet.csv`)*
-- [ ] Verify Kannada recognition; if poor, enable `/api/stt` with a cloud model and compare
-- [ ] Tune `silenceMs`, `noSpeechMs`; confirm the "once more" retry feels natural
+Everything below is ordered by how much it changes a judge's mind per hour spent.
 
-## Day 2: accuracy and content
-- [ ] Send items to a Hindi and a Kannada reader to review wording and difficulty
-- [x] Build the labelled test set (see TEST-PLAN.md) and run precision and recall
-- [x] Adjust `FOLD` and letter aliases from observed errors
+### 1. Deploy and run it on a phone — do this first, nothing else comes close
+- [ ] `git push`, then the Render blueprint steps in `docs/DEPLOY.md` (about five minutes)
+- [ ] Confirm `https://<url>/api/health` returns `{"ok":true,...}`
+- [ ] Work the phone checklist in `docs/DEPLOY.md` on the cheapest Android phone you can find
+- [ ] Record the **false-"not yet" rate on correct reads** — read all 3 Hindi words and all 3 sentences
+      yourself and count how many correct reads were marked "not yet". Put the number in
+      `EVIDENCE-AND-PITCH.md` §1. This is the single most valuable number you do not yet have
+- [ ] Fix whatever breaks first. Expect, in this order: speech autoplay blocked until the first tap,
+      microphone permission, the voice list being empty on first load, retry timing feeling too fast
 
-## Day 3: polish the teacher side
-- [x] Teacher commands in a noisy room; check name matching with aliases
-- [x] Tap-to-override flow and "Save and next"
-- [x] Class view wording; add "Practise" text that teachers can act on tomorrow
+### 2. Record the backup video
+- [ ] Follow the four shots in `docs/DEMO-SCRIPT.md` §1, 75 seconds, on the demo phone
+- [ ] Keep the file **on the phone**, not in the cloud
+- [ ] Make sure the two must-have frames are in it: the "Heard:" line keeping a wrong word, and the plan card
 
-## Day 4: the child's experience
-- [x] Localised Hindi and Kannada prompts (record or use better TTS voices)
-- [ ] Test on two or three phones; a cheap phone is the priority
-- [x] Add offline result queue if time allows
+### 3. Get one piece of outside evidence
+- [ ] 10 WhatsApp voice notes from friends or family reading the same passages, different rooms and phones.
+      Add each as a row in `tests/labelled_set.json` with its real condition, rerun `npm run bench`, and
+      report precision and recall per condition. Delete the recordings afterwards
+- [ ] Ask one teacher or tutor to label 10 clips for level and missed words; quote the agreement number
+- [ ] Ask that teacher one question and quote the answer verbatim: *"Would you use this on Monday morning?"*
 
-## Day 5: demo and evidence
-- [ ] Record a backup demo video (one child, one noisy retry, one teacher override)
-- [x] Metrics table from TEST-PLAN.md; limitations slide *(see `docs/EVIDENCE-AND-PITCH.md`)*
-- [ ] Deploy on an HTTPS host and write a three-minute pitch *(pitch written in `docs/EVIDENCE-AND-PITCH.md`; HTTPS deploy remaining)*
+### 4. Content review
+- [ ] One Hindi speaker and one Kannada speaker, ideally teachers, check the items in `shared/content.js`
+      for wording and grade-level difficulty — and the `tonight` lines in `PARENT`, which a parent will read
+- [ ] Record who reviewed it and what they changed. "Reviewed by a Class 2 teacher" is itself evidence
 
-## Day 6: buffer and submit
-- [ ] Final run-through on the demo phone; clear results before recording
-- [ ] Submit early; keep a fix window
+### 5. Optional, only if the above is done
+- [ ] Get a Sarvam key, enable `POST /api/stt`, and run the Day-1 clips through both engines. Pick whichever
+      gets more *correct reads* right, and report the comparison. The route is written but has never run
+- [ ] Kannada recognition check — right now we have zero Kannada audio evidence, and judges will ask
+- [ ] Progress over time: assess the same child twice and show the movement
+
+## Rehearsal
+- [ ] Read `docs/JUDGE-QA.md` §1 until the five answers are automatic
+- [ ] Run the live demo script in `docs/DEMO-SCRIPT.md` §2 three times, with the reader who will do it
+- [ ] Clear results before the real run
 
 ## Post-hackathon backlog
-1. Localised prompts and voices
-2. Real-child accuracy study; server STT tuned for child speech
-3. Accounts, roles and consent records; SQLite or Postgres
+1. Real-child accuracy study; server-side STT tuned for child speech
+2. Accounts, roles and consent records; SQLite or Postgres
+3. Localised teacher-facing UI, not just prompts
 4. School and district dashboards; export to the ASER-style ladder
 5. Comprehension questions and phoneme-level feedback

@@ -1,4 +1,4 @@
-import { LANGS, CONTENT, CONFIG, PROMPTS as P } from "/shared/content.js";
+import { LANGS, CONTENT, CONFIG, PROMPTS as P, parentMessage } from "/shared/content.js";
 import { scoreItem, levelOutcome, newPlan, nextStep, buildGroups, tokenize } from "/shared/scoring.js";
 import { parseCommand } from "/shared/commands.js";
 import { CHILDREN } from "/shared/children.js";
@@ -13,12 +13,14 @@ const NEXT = {
   beginner: "Next: practise letters with a helper.", letter: "Next: join letters into words.",
   word: "Next: short sentences.", paragraph: "Next: short stories.", story: "Reads stories. Next: longer stories and questions.",
 };
+// The class view's job is not to report levels, it is to tell the teacher what to do in the morning.
+// Each group gets one timed, concrete action and the reason, so it can be run without preparation.
 const PRACTISE = {
-  beginner: "Practise tomorrow: 5-min letter sound cards (क, म, र / ಅ, ಕ, ಮ) together.",
-  letter: "Practise tomorrow: blend 2-letter words aloud from the board.",
-  word: "Practise tomorrow: read 3–4 word sentences with finger pointing.",
-  paragraph: "Practise tomorrow: read a 3-sentence story and ask 1 'who/what' question.",
-  story: "Practise tomorrow: partner reading and retell the story in their own words.",
+  beginner: { mins: 10, do: "Letter-sound cards, one child at a time", why: "They cannot yet name letters, so words will not come until sounds do." },
+  letter: { mins: 10, do: "Blend two letters into words aloud, from the board", why: "They know letters but not how to join them." },
+  word: { mins: 10, do: "Read 3–4 word sentences, finger under each word", why: "They read words one by one; pointing builds sentence flow." },
+  paragraph: { mins: 15, do: "Read a 3-sentence story, then ask one 'who / what' question", why: "They can decode sentences; now meaning has to follow." },
+  story: { mins: 15, do: "Partner reading, then retell the story in their own words", why: "They read fluently; stretch comprehension, not decoding." },
 };
 
 const state = { lang: "hi", demo: params.has("demo") || !speechSupported(), abort: false, action: null, paused: false, cancel: null, inputResolve: null, hold: false, nextResolve: null };
@@ -276,24 +278,87 @@ function finish(child, placement, missed, durationSec) {
   $("r-title").textContent = `${child.name} reads ${LABEL[placement].toLowerCase()}`;
   $("r-level").textContent = LABEL[placement]; $("r-next").textContent = NEXT[placement];
   $("r-missed").innerHTML = missed.slice(0, 6).map((w) => `<span class="${state.lang}">${w}</span>`).join("");
+  state.parentMsg = parentMessage({ name: child.name, placement, lang: state.lang, extra: missed });
+  $("r-parent").textContent = state.parentMsg;
+  $("r-parent").className = `parent-text ${state.lang}`;
   show("s-result"); sayPrompt("placed", child.name, LABEL[placement]);
 }
+// ---------- Message for home ----------
+// Spoken in the home language so a parent with low literacy can still act on it; shared as text so the
+// teacher can forward it from the phone they already use.
+$("btn-parent-play").onclick = () => { stopSpeaking(); speak(state.parentMsg || "", LANGS[state.lang].code); };
+$("btn-parent-send").onclick = async () => {
+  const text = state.parentMsg || "";
+  if (navigator.share) { try { await navigator.share({ text }); return; } catch { /* cancelled */ } }
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+};
+$("btn-parent-copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(state.parentMsg || ""); toast("Message copied."); }
+  catch { toast("Could not copy. Press and hold the message to select it."); }
+};
 $("btn-next-child").onclick = nextChild;
 $("btn-view-class").onclick = showGroups;
 
 // ---------- Class view ----------
-function showGroups() {
-  const groups = buildGroups(results), box = $("g-list"); box.innerHTML = "";
-  $("g-count").textContent = `${results.length} of ${CHILDREN.length} children assessed.`;
+function groupCard(g, i) {
+  const plan = PRACTISE[g.placement] ?? PRACTISE.word;
+  // Use the language the children in this group were actually assessed in, not the currently selected one.
+  const lang = results.find((r) => r.placement === g.placement)?.lang ?? state.lang;
+  const d = document.createElement("div");
+  d.className = "group";
+  const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; return x; };
+
+  const tag = el("p", "group-tag");
+  tag.append(el("span", "chip", `${plan.mins} min`),
+             el("span", null, ` Group ${String.fromCharCode(65 + i)} · ${LABEL[g.placement]} · ${g.children.length} child${g.children.length > 1 ? "ren" : ""}`));
+  d.append(tag, el("h3", "group-do", plan.do), el("p", "group-why", plan.why),
+           el("p", "group-kids", g.children.join(", ")));
+  if (g.topMissed.length) {
+    const m = el("p", "group-missed");
+    m.append(el("span", null, "Words to revisit: "));
+    for (const w of g.topMissed) m.append(el("span", `missed-word ${lang}`, w));
+    d.append(m);
+  }
+  return d;
+}
+
+// A plain-text version of the plan, so the teacher can keep it or send it to a head teacher.
+function planText(groups) {
+  const lines = [`Bol-Parho — tomorrow's reading plan (${results.length} of ${CHILDREN.length} children assessed)`, ""];
   groups.forEach((g, i) => {
-    const d = document.createElement("div"); d.className = "group";
-    const missedLine = g.topMissed.length ? `<p>Revisit words: ${g.topMissed.join(", ")}</p>` : "";
-    d.innerHTML = `<h3>Group ${String.fromCharCode(65 + i)}: ${LABEL[g.placement]}</h3><p>${g.children.join(", ")}</p><p>${PRACTISE[g.placement] || ""}</p>${missedLine}`;
-    box.append(d);
+    const plan = PRACTISE[g.placement] ?? PRACTISE.word;
+    lines.push(`Group ${String.fromCharCode(65 + i)} · ${LABEL[g.placement]} · ${plan.mins} min`);
+    lines.push(`  Do: ${plan.do}`);
+    lines.push(`  Children: ${g.children.join(", ")}`);
+    if (g.topMissed.length) lines.push(`  Words to revisit: ${g.topMissed.join(", ")}`);
+    lines.push("");
   });
-  if (!groups.length) box.innerHTML = "<p>No results yet. Assess a child to see groups here.</p>";
+  return lines.join("\n").trim();
+}
+
+function showGroups() {
+  const groups = buildGroups(results), box = $("g-list");
+  box.textContent = "";
+  const totalMins = groups.reduce((n, g) => n + (PRACTISE[g.placement]?.mins ?? 0), 0);
+  $("g-count").textContent = groups.length
+    ? `${results.length} of ${CHILDREN.length} children assessed · ${groups.length} group${groups.length > 1 ? "s" : ""} · about ${totalMins} minutes of teaching.`
+    : `${results.length} of ${CHILDREN.length} children assessed.`;
+  groups.forEach((g, i) => box.append(groupCard(g, i)));
+  if (!groups.length) {
+    const p0 = document.createElement("p");
+    p0.textContent = "No results yet. Assess a child to see tomorrow's plan here.";
+    box.append(p0);
+  }
+  $("btn-plan-share").hidden = !groups.length;
+  state.planText = planText(groups);
   show("s-groups");
 }
+$("btn-plan-share").onclick = async () => {
+  const text = state.planText || "";
+  if (navigator.share) { try { await navigator.share({ text }); return; } catch { /* cancelled */ } }
+  try { await navigator.clipboard.writeText(text); toast("Plan copied."); }
+  catch { window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener"); }
+};
 $("btn-groups").onclick = showGroups;
 $("btn-back-class").onclick = () => { renderClass(); show("s-class"); };
 $("btn-reset").onclick = () => { results.length = 0; persist(); fetch("/api/results", { method: "DELETE" }).catch(() => {}); showGroups(); };

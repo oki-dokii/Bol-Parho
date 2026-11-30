@@ -100,3 +100,57 @@ export const PROMPTS = {
     placed: (n) => `${n} ಅವರ ಹಂತ ಸಿದ್ಧವಾಗಿದೆ.`,
   },
 };
+
+// ---------------------------------------------------------------------------
+// Parent message. A reading level means nothing to a family until it becomes
+// one thing to do tonight. The message is written in the home language, and
+// the teacher can also play it aloud, because a parent who reads little can
+// still act on something they hear. Names are first names only.
+// ---------------------------------------------------------------------------
+export const PARENT = {
+  hi: {
+    level: {
+      beginner: "अक्षर पहचानना शुरू कर रहे हैं",
+      letter: "अक्षर पढ़ लेते हैं",
+      word: "शब्द पढ़ लेते हैं",
+      paragraph: "छोटे वाक्य पढ़ लेते हैं",
+      story: "छोटी कहानी पढ़ लेते हैं",
+    },
+    tonight: {
+      beginner: "रोज़ 5 मिनट क, म, र अक्षर दिखाइए और साथ बोलिए।",
+      letter: "रोज़ 5 मिनट अक्षर जोड़कर छोटे शब्द बोलिए, जैसे घर, पानी।",
+      word: "रोज़ 5 मिनट ये शब्द पढ़वाइए: घर, पानी, किताब।",
+      paragraph: "रोज़ 5 मिनट एक छोटा वाक्य उँगली रखकर पढ़वाइए।",
+      story: "रोज़ 5 मिनट एक छोटी कहानी पढ़वाइए और पूछिए कि क्या हुआ।",
+    },
+    build: (name, level, tonight) =>
+      `नमस्ते! ${name} आज ${level}। ${tonight} गलती पर टोकिए नहीं, शाबाशी दीजिए। — शिक्षक, Bol-Parho`,
+  },
+  kn: {
+    level: {
+      beginner: "ಅಕ್ಷರ ಗುರುತಿಸಲು ಕಲಿಯುತ್ತಿದ್ದಾರೆ",
+      letter: "ಅಕ್ಷರ ಓದುತ್ತಾರೆ",
+      word: "ಪದ ಓದುತ್ತಾರೆ",
+      paragraph: "ಚಿಕ್ಕ ವಾಕ್ಯ ಓದುತ್ತಾರೆ",
+      story: "ಚಿಕ್ಕ ಕಥೆ ಓದುತ್ತಾರೆ",
+    },
+    tonight: {
+      beginner: "ದಿನ 5 ನಿಮಿಷ ಅ, ಕ, ಮ ಅಕ್ಷರ ತೋರಿಸಿ ಜೊತೆಗೆ ಹೇಳಿ.",
+      letter: "ದಿನ 5 ನಿಮಿಷ ಅಕ್ಷರ ಜೋಡಿಸಿ ಚಿಕ್ಕ ಪದ ಹೇಳಿಸಿ, ಉದಾ: ಮನೆ, ನೀರು.",
+      word: "ದಿನ 5 ನಿಮಿಷ ಈ ಪದಗಳನ್ನು ಓದಿಸಿ: ಮನೆ, ನೀರು, ಹಣ್ಣು.",
+      paragraph: "ದಿನ 5 ನಿಮಿಷ ಒಂದು ಚಿಕ್ಕ ವಾಕ್ಯವನ್ನು ಬೆರಳಿಟ್ಟು ಓದಿಸಿ.",
+      story: "ದಿನ 5 ನಿಮಿಷ ಒಂದು ಚಿಕ್ಕ ಕಥೆ ಓದಿಸಿ, ಏನಾಯಿತು ಎಂದು ಕೇಳಿ.",
+    },
+    build: (name, level, tonight) =>
+      `ನಮಸ್ಕಾರ! ${name} ಇಂದು ${level}. ${tonight} ತಪ್ಪಿಗೆ ಗದರಿಸಬೇಡಿ, ಪ್ರೋತ್ಸಾಹಿಸಿ. — ಶಿಕ್ಷಕ, Bol-Parho`,
+  },
+};
+
+// Build the message a teacher sends home. `extra` lists up to 3 words to revisit.
+export function parentMessage({ name, placement, lang, extra = [] }) {
+  const pack = PARENT[lang] ?? PARENT.hi;
+  const base = pack.build(name, pack.level[placement] ?? pack.level.word, pack.tonight[placement] ?? pack.tonight.word);
+  if (!extra.length) return base;
+  const words = extra.slice(0, 3).join(", ");
+  return lang === "kn" ? `${base}\n\nಈ ಪದಗಳನ್ನು ಜೊತೆಗೆ ಓದಿ: ${words}` : `${base}\n\nये शब्द साथ पढ़िए: ${words}`;
+}

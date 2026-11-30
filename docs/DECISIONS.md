@@ -51,3 +51,48 @@ Each record: context, decision, consequences. Revisit these when a pilot gives r
 **Context.** Children's voices are sensitive data.
 **Decision.** Audio is never recorded or stored by the app. Only first name, level, missed words and duration are saved.
 **Consequences.** Safer and simpler consent. We cannot replay or re-score a recording, so pilots that need audit samples need a separate, consented process.
+
+## ADR-011: N-best alternatives may accept a word, never reject one
+**Context.** Our Day-1 clips showed the scorer was right and the speech engine was wrong: a clean read of
+`घर` came back as `खड़`, `पानी` as `बानी`. Marking a child "not yet" because the engine mis-decoded clean
+speech is the worst failure this app can make — it sends a reading child to the letter group. But the
+obvious fix, loosening the match, would also hide the real errors we exist to find.
+
+**Decision.** Ask the recognizer for N-best hypotheses (`maxAlternatives`, default 5) and rebuild
+whole-utterance candidates from the per-segment alternatives. Score the top hypothesis as before. Then, for
+each target word still marked wrong or missed, if the *same aligner* scores that word as correct under any
+other hypothesis for the same audio, accept it.
+
+The rule is one-directional and that is the whole point:
+- An alternative **may** clear a word the top guess got wrong.
+- An alternative **may never** flag a word the top guess got right.
+- A word cleared this way is tagged `via: "alt"`, drawn with a dotted border rather than a solid one, noted
+  under "Heard:", and the teacher can tap it back.
+
+Alternatives are aligned as full hypotheses, not matched token by token, so word order still matters and one
+stray token cannot rescue several targets.
+
+**Consequences.** Measured on 77 labelled cases: item accuracy 85.7% → 90.9%, false positives 16 → 11,
+recall unchanged at 100%, all 8 auto-correct traps preserved. We gained precision without trading away a
+single real error. The risk is a false accept when the engine offers the printed word as a hypothesis for
+audio where the child said something else — which is why rescued words are visible and reversible rather
+than silent. `CONFIG.useAlternatives = false` turns it off, and `npm run bench` reports both modes side by
+side so the trade-off stays measurable.
+
+This does not weaken ADR-007. We still never rewrite a heard word into the target; we only reconsider
+whether a word was read, using evidence the engine itself produced.
+
+## ADR-012: A level is not a deliverable; a teaching action is
+**Context.** The class view reported levels and missed words. A teacher with forty children and no
+preparation time cannot act on "Group B: Words" at 8 a.m.
+
+**Decision.** The class view leads with one timed, concrete instruction per group ("10 min — Read 3–4 word
+sentences, finger under each word") and the reason for it, with the level and names as supporting detail.
+The screen is titled "Tomorrow's teaching plan". The whole plan is shareable as text. Separately, each child
+gets a message for home, built in the home language and playable aloud, because a parent with low literacy
+can still act on something they hear.
+
+**Consequences.** The output of an assessment is now a lesson and a parent nudge rather than a label, which
+is the only reason a teacher would open this twice. The practise text is our own judgement and needs the
+same native-teacher review as the reading items. Parent messages are text and voice only — we send nothing
+on anyone's behalf, the teacher taps share.

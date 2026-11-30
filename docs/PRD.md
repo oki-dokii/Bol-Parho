@@ -47,6 +47,10 @@ Non-goals (v1): phoneme-level scoring, comprehension questions, accounts and log
 | F14 | Store first name, level, missed words only; no audio stored; consent screen on first launch | Must |
 | F15 | Typed demo mode when there is no microphone or speech support | Should |
 | F16 | Whisper detection (very low volume prompts "read a little louder") | Could (behind `?meter=1`) |
+| F17 | Accept a word the recognizer mis-decoded if another of its hypotheses read it correctly; never use this to clear a genuine error; show accepted words as provisional | Must |
+| F18 | Spoken prompts in Hindi and Kannada, falling back to English only when the device has no voice for the language | Must |
+| F19 | Class view leads with one timed teaching action per group, shareable as text | Must |
+| F20 | Message for home in the home language, playable aloud and shareable, so a parent with low literacy can act on it | Should |
 
 ## 6. Success metrics (pilot targets, not results)
 | Metric | Target |
@@ -67,6 +71,6 @@ Non-goals (v1): phoneme-level scoring, comprehension questions, accounts and log
 | Browser speech sends audio to the browser vendor | Say so in pilot consent copy; move to a controlled STT service |
 
 ## 8. Open questions
-1. Which two languages will the demo use, and who can review the items?
+1. Who reviews the Hindi and Kannada items, and the `tonight` lines a parent will read?
 2. Do we pilot on shared teacher phones or household phones?
 3. Which assessment standard do partners expect? (The ASER ladder is the working assumption.)

@@ -1,0 +1,19 @@
+# Render blueprint. Deploys this repo as an HTTPS web service with no further configuration.
+# See docs/DEPLOY.md for the click-by-click steps and the cold-start warning.
+services:
+  - type: web
+    name: bol-parho
+    runtime: node
+    plan: free
+    region: singapore # closest region to India; lower latency for the demo
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Optional. Setting this enables POST /api/stt (the server-side speech-to-text route).
+      # Leave unset for the demo: the browser Web Speech API is used instead.
+      - key: SARVAM_API_KEY
+        sync: false

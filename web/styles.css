@@ -27,7 +27,7 @@ h1{font-size:28px;line-height:1.2;margin:8px 0}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .lang{flex:1;min-width:140px;min-height:132px;display:grid;place-items:center;background:var(--board);color:var(--chalk);border-color:var(--board);font-size:36px}
 .lang small{font-size:16px;opacity:.85}
-.deva,.board.hi{font-family:var(--deva)} .knda,.board.kn{font-family:var(--knda)}
+.deva,.hi,.board.hi{font-family:var(--deva)} .knda,.kn,.board.kn{font-family:var(--knda)}
 .mic{position:relative;width:72px;height:72px;border-radius:50%;font-size:28px;padding:0;margin:20px 0;background:var(--marigold);border-color:var(--ink)}
 .mic.big{width:96px;height:96px;font-size:36px}
 .mic .ring{position:absolute;inset:-8px;border-radius:50%;border:3px solid var(--marigold);opacity:0;pointer-events:none}
@@ -59,9 +59,19 @@ h1{font-size:28px;line-height:1.2;margin:8px 0}
 .level-badge{display:inline-block;font-size:34px;font-weight:700;background:var(--marigold);border:3px solid var(--ink);border-radius:18px;padding:6px 20px;margin:8px 0}
 .practise{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 20px;font-size:30px}
 .practise span{background:var(--warn-bg);border:2px solid var(--marigold);border-radius:12px;padding:2px 14px}
-.group{background:var(--chalk);border:2px solid var(--ink);border-radius:16px;padding:14px 16px;margin:0 0 12px}
-.group h3{margin:0 0 4px;font-size:20px}
+.parent{background:var(--chalk);border:2px solid var(--ink);border-radius:16px;padding:14px 16px;margin:0 0 20px}
+.parent h2{margin:0 0 8px;font-size:18px;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
+.parent-text{margin:0 0 12px;font-size:20px;line-height:1.5;white-space:pre-wrap}
+.parent .note{margin:10px 0 0}
+/* The class view leads with the action, not the label: the teaching instruction is the largest text. */
+.group{background:var(--chalk);border:2px solid var(--ink);border-radius:16px;padding:16px;margin:0 0 14px;border-left:10px solid var(--marigold)}
 .group p{margin:2px 0}
+.group-tag{display:flex;align-items:center;gap:10px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;opacity:.8;margin:0 0 8px!important}
+.group-do{margin:0 0 6px;font-size:23px;line-height:1.3}
+.group-why{font-size:16px;opacity:.8;margin:0 0 10px!important}
+.group-kids{font-weight:700}
+.group-missed{margin-top:8px!important;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15px}
+.missed-word{background:var(--warn-bg);border:2px solid var(--marigold);border-radius:10px;padding:1px 10px;font-size:19px}
 dialog{border:3px solid var(--ink);border-radius:20px;max-width:440px;background:var(--chalk);padding:20px}
 dialog::backdrop{background:rgba(16,34,42,.6)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--chalk);padding:12px 18px;border-radius:14px;max-width:90vw;z-index:20}
