@@ -52,17 +52,36 @@ export async function startLevelMeter() {
   } catch { return { stop: () => null }; }
 }
 
+let activeSpeakResolve = null;
+
+if ("speechSynthesis" in window) {
+  speechSynthesis.getVoices();
+  speechSynthesis.addEventListener?.("voiceschanged", () => speechSynthesis.getVoices());
+}
+
 export function speak(text, lang = "en-IN") {
   return new Promise((resolve) => {
     if (!text || !("speechSynthesis" in window)) return resolve();
-    speechSynthesis.cancel();
+    stopSpeaking();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang; u.rate = 0.9;
-    const v = speechSynthesis.getVoices().find((x) => x.lang === lang) || speechSynthesis.getVoices().find((x) => x.lang.startsWith(lang.slice(0, 2)));
+    const voices = speechSynthesis.getVoices();
+    const v = voices.find((x) => x.lang === lang) || voices.find((x) => x.lang.startsWith(lang.slice(0, 2)));
     if (v) u.voice = v;
-    const t = setTimeout(resolve, 2500 + text.length * 90);
-    u.onend = u.onerror = () => { clearTimeout(t); resolve(); };
+    let done = false;
+    const finish = () => {
+      if (done) return; done = true;
+      clearTimeout(t);
+      if (activeSpeakResolve === finish) activeSpeakResolve = null;
+      resolve();
+    };
+    activeSpeakResolve = finish;
+    const t = setTimeout(finish, 2500 + text.length * 90);
+    u.onend = u.onerror = finish;
     speechSynthesis.speak(u);
   });
 }
-export const stopSpeaking = () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); };
+export const stopSpeaking = () => {
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  activeSpeakResolve?.();
+};

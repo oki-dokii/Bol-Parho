@@ -1,0 +1,11 @@
+file,level,target_text,spoken_ground_truth,condition,rate_wpm,observed_transcript,expected_pass,notes
+01_letter_ka_perfect.wav,letter,क,क,perfect,160,,true,TTS Lekha hi_IN | ASR faster-whisper small (p=1.00)
+02_letter_ma_sound.wav,letter,म,मा,letter_alias,160,,true,TTS Lekha hi_IN | ASR faster-whisper small (p=1.00)
+03_word_ghar_perfect.wav,word,घर,घर,perfect,160,खड़,true,TTS Lekha hi_IN | ASR faster-whisper small (p=1.00)
+04_word_paani_slow.wav,word,पानी,पानी,slow_read,115,बानी,true,TTS Lekha hi_IN | ASR faster-whisper small (p=1.00)
+05_word_kitaab_wrong.wav,word,किताब,कलम,wrong_word,160,कलम,false,TTS Lekha hi_IN | ASR faster-whisper small (p=1.00)
+06_paragraph_ram_perfect.wav,paragraph,राम के पास एक गेंद है।,राम के पास एक गेंद है।,perfect,155,राम के पास एक गेंद है,true,TTS Lekha hi_IN | ASR faster-whisper small (p=1.00)
+07_paragraph_meena_skip.wav,paragraph,मीना स्कूल जाती है।,मीना जाती है।,skipped_1_word,155,मीना जाती है.,false,TTS Lekha hi_IN | ASR faster-whisper small (p=1.00)
+08_paragraph_baarish_codemix.wav,paragraph,आज बारिश हो रही है।,आज ok बारिश हो रही है,english_codemix,155,अज उख बारिश हो रही है,true,TTS Lekha hi_IN | ASR faster-whisper small (p=1.00)
+09_story_sita_perfect.wav,story,सीता के पास एक छोटी बिल्ली है। वह दूध पीती है। बिल्ली सीता के साथ खेलती है।,सीता के पास एक छोटी बिल्ली है। वह दूध पीती है। बिल्ली सीता के साथ खेलती है।,perfect,155,"सीता के पास एक छोटी भिले है, वग्डूद पीती है, भिली सीता के साथ खेलती है",true,TTS Lekha hi_IN | ASR faster-whisper small (p=1.00)
+10_story_golu_skip2.wav,story,गोलू सुबह उठा। उसने मुँह धोया। फिर वह स्कूल गया।,गोलू उठा। उसने धोया। फिर वह स्कूल गया।,skipped_2_words,155,"गोलू उत्हा, उसने द्होया, फिर भे शकूल गया",true,TTS Lekha hi_IN | ASR faster-whisper small (p=1.00)

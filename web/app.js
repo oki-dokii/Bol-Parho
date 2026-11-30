@@ -60,7 +60,7 @@ $("btn-mic-class").onclick = async () => {
   else toast("Try “start Aarav” or “next child”.");
 };
 document.querySelectorAll(".lang").forEach((b) => (b.onclick = () => pickLang(b.dataset.lang)));
-$("btn-demo").onclick = () => { state.demo = true; toast("Typed demo on. Type what the child says."); };
+$("btn-demo").onclick = () => { state.demo = true; setStatus("Typed demo"); toast("Typed demo on. Type what the child says."); };
 function nextChild() { const c = CHILDREN.find((x) => !results.some((r) => r.childId === x.id)); c ? startChild(c) : (toast("Everyone has read today."), showGroups()); }
 
 // ---------- Assessment ----------
@@ -216,7 +216,7 @@ function showGroups() {
 $("btn-groups").onclick = showGroups;
 $("btn-back-class").onclick = () => { renderClass(); show("s-class"); };
 $("btn-reset").onclick = () => { results.length = 0; persist(); fetch("/api/results", { method: "DELETE" }).catch(() => {}); showGroups(); };
-$("btn-home").onclick = () => { state.abort = true; cancelCurrent(); show("s-home"); };
+$("btn-home").onclick = () => { state.abort = true; state.nextResolve?.(); cancelCurrent(); show("s-home"); };
 
 // ---------- Consent ----------
 const dlg = $("consent");
